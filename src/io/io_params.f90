@@ -12,7 +12,8 @@ character(len=strl1) :: hfilin,afilepref
 
 integer :: ipast_sfc
 !-------------------------------------------------------------------------------
-integer :: ioutput,iclobber,nlite_vars,itrunclite,iuvwtend
+integer :: ioutput,iclobber,nlite_vars,itrunclite
+integer :: iuvwtend = 0
 real    :: frqstate(maxgrds),avgtim,frqlite(maxgrds),frqmean,frqboth,frqst_keep  
 !-------------------------------------------------------------------------------
 integer, dimension(maxgrds) :: itoptflg,isstflg,ivegtflg,isoilflg  &
