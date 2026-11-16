@@ -565,6 +565,14 @@ endif
  if(lcat.ne.ccat) enxfer(k,lcat,ccat) = enxfer(k,lcat,ccat) &
    + ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
 
+ !Budget: graupel that keeps rimed liquid becomes new hail (number, and
+ !the cloud and graupel mass that goes to hail)
+ if(imbudget >= 2 .and. lcat.eq.6 .and. ccat.eq.7) then
+   xhnewnrime(k) = xhnewnrime(k) + budget_scalet &
+     * ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
+   xhnewmrime(k) = xhnewmrime(k) + (xtoz + ytoz) * budget_scalet
+ endif
+
 endif !if cloud mean mass is greater than min threshold
 endif !if cloud mixing ratio greater than min threshold
 enddo !loop of vertical levels
@@ -1130,6 +1138,14 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
         + (rfinlz - xtoz) * min(colnum,cx(k,my)) / max(1.0e-20,rcy)
    endif
 
+   !Budget: graupel that keeps rimed liquid becomes new hail
+   if (imbudget >= 2 .and. my .eq. 6 .and. mz .eq. 7) then
+     if (jnmb(mx) >= 5 .or. jnmb(my) >= 5) xhnewnrime(k) = xhnewnrime(k) &
+        + budget_scalet * (rfinlz - xtoz) * min(colnum,cx(k,my)) &
+        / max(1.0e-20,rcy)
+     xhnewmrime(k) = xhnewmrime(k) + rfinlz * budget_scalet
+   endif
+
 ! BUT NEED TO CHANGE THE ABOVE FOR 177 COLLECTION BECAUSE X = Y
 
 endif
@@ -1165,7 +1181,7 @@ real :: c1,tabvalx,rcx,tabvaly,rcy,tabvaln,colnum,colnumx,colnumy,coalnum  &
 real, dimension(m1) :: dn0
 real, dimension(16) :: alpha,beta
 real :: cfinlzMY05,tmp1,tmp2,tmp3,denr,dens,deng,denz,denh,pwcoef,dmzz &
-  ,dmeanr,dmeany,dengh,densg,ansn,ansr
+  ,dmeanr,dmeany,dengh,densg,ansn,ansr,hailstarts
 
 !            1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16 
 data alpha /00.,00., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.,00./
@@ -1388,6 +1404,30 @@ do k = k1,k2
                             + max(0.,cfinlz-cfinlzMY05)
          endif
       endif !end of jnmb(mx) >= 5
+
+      !Budget: new hailstones from rain-ice collisions, by the collected
+      !ice species. Number is what the enxfer above sends to hail; mass is
+      !the rain and ice that freeze into the new hailstones.
+      if (imbudget >= 2 .and. mz == 7 .and. my /= 7) then
+         if (jnmb(mx) >= 5) then
+            hailstarts = min(cfinlzMY05,cfinlz)
+         else
+            hailstarts = 0.
+         endif
+         if (my == 3) then
+            xhnewnpris(k) = xhnewnpris(k) + hailstarts * budget_scalet
+            xhnewmpris(k) = xhnewmpris(k) + rfinlz * budget_scalet
+         elseif (my == 4) then
+            xhnewnsnow(k) = xhnewnsnow(k) + hailstarts * budget_scalet
+            xhnewmsnow(k) = xhnewmsnow(k) + rfinlz * budget_scalet
+         elseif (my == 5) then
+            xhnewnaggr(k) = xhnewnaggr(k) + hailstarts * budget_scalet
+            xhnewmaggr(k) = xhnewmaggr(k) + rfinlz * budget_scalet
+         elseif (my == 6) then
+            xhnewngrau(k) = xhnewngrau(k) + hailstarts * budget_scalet
+            xhnewmgrau(k) = xhnewmgrau(k) + rfinlz * budget_scalet
+         endif
+      endif
 
    endif !end of 'fracliq >= 0.99' section
  endif   !end of rx(k,mx), rx(k,my) >= rxmin if-statement
@@ -1700,6 +1740,32 @@ do lcat = 1,8
 
    endif
 enddo
+
+!Budget: rime splinters (cloud to pristine ice) and new hailstones (any
+!category to hail). Read after the limiters above, so these are the
+!transfers the model applied. Every enxfer and rxfer is zeroed for
+!k = 2..m1-1 at the start of each step, so the whole column is summed.
+if (imbudget >= 2) then
+   if (jnmb(3) >= 1) then
+      do lcat = 1,8,7
+         if (jnmb(lcat) >= 1) then
+            do k = 2,m1-1
+               xsipnum(k) = xsipnum(k) + enxfer(k,lcat,3) * budget_scalet
+               xsipmass(k) = xsipmass(k) + rxfer(k,lcat,3) * budget_scalet
+            enddo
+         endif
+      enddo
+   endif
+   if (jnmb(7) >= 1) then
+      do lcat = 1,8
+         if (lcat /= 7 .and. jnmb(lcat) >= 1) then
+            do k = 2,m1-1
+               xhnewn(k) = xhnewn(k) + enxfer(k,lcat,7) * budget_scalet
+            enddo
+         endif
+      enddo
+   endif
+endif
 
 return
 END SUBROUTINE colxfers
