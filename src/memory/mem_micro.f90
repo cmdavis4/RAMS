@@ -92,6 +92,9 @@ implicit none
            ,hnewmaggrr,acchnewmaggr &
            ,hnewmgraur,acchnewmgrau &
            ,hnewmrimer,acchnewmrime &
+           ,psxfermr,accpsxferm &
+           ,psxfernprisr,accpsxfernpris &
+           ,psxfernsnowr,accpsxfernsnow &
            ! MICRO BUDGET PROCESSES (imbudget >=3)
            ,dust1cldrr,accdust1cldr,dust2cldrr,accdust2cldr,dust1drzrr &
            ,accdust1drzr,dust2drzrr,accdust2drzr,regen1cldrr &
@@ -955,6 +958,24 @@ implicit none
               allocate (micro%acchnewmrime(n1,n2,n3))
               micro%acchnewmrime = 0.
            endif
+           allocate (micro%psxfermr(n1,n2,n3))
+           micro%psxfermr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%accpsxferm(n1,n2,n3))
+              micro%accpsxferm = 0.
+           endif
+           allocate (micro%psxfernprisr(n1,n2,n3))
+           micro%psxfernprisr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%accpsxfernpris(n1,n2,n3))
+              micro%accpsxfernpris = 0.
+           endif
+           allocate (micro%psxfernsnowr(n1,n2,n3))
+           micro%psxfernsnowr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%accpsxfernsnow(n1,n2,n3))
+              micro%accpsxfernsnow = 0.
+           endif
          endif
          if(imbudget==3 .and. idust>0) then
            allocate (micro%dust1cldrr(n1,n2,n3))
@@ -1699,6 +1720,12 @@ implicit none
     if (allocated(micro%acchnewmgrau)) deallocate (micro%acchnewmgrau)
     if (allocated(micro%hnewmrimer)) deallocate (micro%hnewmrimer)
     if (allocated(micro%acchnewmrime)) deallocate (micro%acchnewmrime)
+    if (allocated(micro%psxfermr)) deallocate (micro%psxfermr)
+    if (allocated(micro%accpsxferm)) deallocate (micro%accpsxferm)
+    if (allocated(micro%psxfernprisr)) deallocate (micro%psxfernprisr)
+    if (allocated(micro%accpsxfernpris)) deallocate (micro%accpsxfernpris)
+    if (allocated(micro%psxfernsnowr)) deallocate (micro%psxfernsnowr)
+    if (allocated(micro%accpsxfernsnow)) deallocate (micro%accpsxfernsnow)
 
     !COMPUTE AND OUTPUT MICRO BUDGET PROCESSES (imbudget == 3)
     if (allocated(micro%dust1cldrr)) deallocate (micro%dust1cldrr)
@@ -2968,6 +2995,30 @@ npts=n1*n2*n3
       CALL vtables2 (micro%acchnewmrime(1,1,1),microm%acchnewmrime(1,1,1)  &
                  ,ng, npts, imean,  &
                  'ACCHNEWMRIME :3:anal:mpti')
+   if (allocated(micro%psxfermr)) &
+      CALL vtables2 (micro%psxfermr(1,1,1),microm%psxfermr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'PSXFERMR :3:anal:mpti')
+   if (allocated(micro%accpsxferm)) &
+      CALL vtables2 (micro%accpsxferm(1,1,1),microm%accpsxferm(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCPSXFERM :3:anal:mpti')
+   if (allocated(micro%psxfernprisr)) &
+      CALL vtables2 (micro%psxfernprisr(1,1,1),microm%psxfernprisr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'PSXFERNPRISR :3:anal:mpti')
+   if (allocated(micro%accpsxfernpris)) &
+      CALL vtables2 (micro%accpsxfernpris(1,1,1),microm%accpsxfernpris(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCPSXFERNPRIS :3:anal:mpti')
+   if (allocated(micro%psxfernsnowr)) &
+      CALL vtables2 (micro%psxfernsnowr(1,1,1),microm%psxfernsnowr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'PSXFERNSNOWR :3:anal:mpti')
+   if (allocated(micro%accpsxfernsnow)) &
+      CALL vtables2 (micro%accpsxfernsnow(1,1,1),microm%accpsxfernsnow(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCPSXFERNSNOW :3:anal:mpti')
 
 ! Process rates (imbudget == 3)
    if (allocated(micro%dust1cldrr)) &
