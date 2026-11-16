@@ -902,6 +902,9 @@ if(imbudget>=2) then
   CALL store_budget_rate (m1,dtlt,xhnewmaggr,micro%hnewmaggrr(1,i,j))
   CALL store_budget_rate (m1,dtlt,xhnewmgrau,micro%hnewmgraur(1,i,j))
   CALL store_budget_rate (m1,dtlt,xhnewmrime,micro%hnewmrimer(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xpsxferm,micro%psxfermr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xpsxfernpris,micro%psxfernprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xpsxfernsnow,micro%psxfernsnowr(1,i,j))
   if(imbudgetacc==1) then
     CALL add_to_budget_total (m1,xinuchomr,micro%accinuchomr(1,i,j))
     CALL add_to_budget_total (m1,xinuccontr,micro%accinuccontr(1,i,j))
@@ -953,6 +956,9 @@ if(imbudget>=2) then
     CALL add_to_budget_total (m1,xhnewmaggr,micro%acchnewmaggr(1,i,j))
     CALL add_to_budget_total (m1,xhnewmgrau,micro%acchnewmgrau(1,i,j))
     CALL add_to_budget_total (m1,xhnewmrime,micro%acchnewmrime(1,i,j))
+    CALL add_to_budget_total (m1,xpsxferm,micro%accpsxferm(1,i,j))
+    CALL add_to_budget_total (m1,xpsxfernpris,micro%accpsxfernpris(1,i,j))
+    CALL add_to_budget_total (m1,xpsxfernsnow,micro%accpsxfernsnow(1,i,j))
   endif
 endif
 if(imbudget==3 .and. idust>=1) then

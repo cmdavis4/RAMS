@@ -174,6 +174,15 @@ had any output before. Each rate has an `ACC<NAME>` run total, as above.
 | `HNEWNAGGRR`, `HNEWMAGGRR` | #/kg/s, kg/kg/s | The same, rain that collects aggregates. |
 | `HNEWNGRAUR`, `HNEWMGRAUR` | #/kg/s, kg/kg/s | The same, rain that collects graupel. |
 | `HNEWNRIMER`, `HNEWMRIMER` | #/kg/s, kg/kg/s | Graupel that keeps rimed liquid and moves to hail. |
+| `PSXFERMR` | kg/kg/s | Mass that `psxfer()` moves from pristine ice to snow as crystals grow by vapor deposition. Negative when snow that sublimates moves back to pristine ice. |
+| `PSXFERNPRISR` | #/kg/s | Pristine-ice number that `psxfer()` removes (negative: adds). |
+| `PSXFERNSNOWR` | #/kg/s | Snow number that `psxfer()` adds (negative: removes). |
+
+`PSXFERNPRISR` and `PSXFERNSNOWR` are separate because `psxfer()` need not
+conserve number. When the pristine mean mass exceeds its upper limit, the
+routine resets pristine number to its value before the transfer, and it still
+adds particles to snow. These rates are the net changes over each call, and
+`psxfer()` runs twice per step.
 
 The mass of a new hailstone is the rain plus the ice that freeze into it.
 
