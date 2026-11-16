@@ -584,6 +584,9 @@ if(imbudget>=2) then
    xmeltaggrcol_tmp(k) = 0.
    xmeltgraucol_tmp(k) = 0.
    xmelthailcol_tmp(k) = 0.
+   xpsxferm(k) = 0.
+   xpsxfernpris(k) = 0.
+   xpsxfernsnow(k) = 0.
  enddo
 endif
 if(imbudget==3 .and. idust>=1) then

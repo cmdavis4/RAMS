@@ -425,6 +425,7 @@ implicit none
 integer :: k1,k2,k13,k23,k14,k24,i,j,k,lhcat,it
 real :: embx,dn,xlim,dvap,dqr,dnum
 real :: old_m,old_c,old_r,prelim_m,delta_c, delta_r
+real :: rx3_start,cx3_start,cx4_start
 
 k1 = min(k13,k14)
 k2 = max(k23,k24)
@@ -432,6 +433,14 @@ k2 = max(k23,k24)
 do k = k1,k2
 
    if (vap(k,3) .gt. 0. .or. vap(k,4) .lt. 0.) then
+
+      !Budget: pristine mass and pristine and snow number before the
+      !transfer, to record what this call moves
+      if (imbudget >= 2) then
+         rx3_start = rx(k,3)
+         cx3_start = cx(k,3)
+         cx4_start = cx(k,4)
+      endif
 
       if (vap(k,3) .gt. 0.) then
          lhcat = jhcat(k,3)
@@ -625,6 +634,16 @@ do k = k1,k2
           cx(k,3) = old_c
           rx(k,4) = rx(k,4) + delta_r
           cx(k,4) = cx(k,4) + delta_c
+      endif
+
+      !Budget: mass moved to snow, pristine number lost and snow number
+      !gained (the Carrio adjustment above need not conserve number)
+      if (imbudget >= 2) then
+         xpsxferm(k) = xpsxferm(k) + (rx3_start - rx(k,3)) * budget_scalet
+         xpsxfernpris(k) = xpsxfernpris(k)  &
+            + (cx3_start - cx(k,3)) * budget_scalet
+         xpsxfernsnow(k) = xpsxfernsnow(k)  &
+            + (cx(k,4) - cx4_start) * budget_scalet
       endif
 
    endif
