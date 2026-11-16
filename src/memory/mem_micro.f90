@@ -79,6 +79,19 @@ implicit none
            ,rimerainprisr,accrimerainpris,rimerainsnowr,accrimerainsnow &
            ,rimerainaggrr,accrimerainaggr,rimeraingraur,accrimeraingrau &
            ,rimerainhailr,accrimerainhail &
+           ,sipnumr,accsipnum &
+           ,sipmassr,accsipmass &
+           ,hnewnr,acchnewn &
+           ,hnewnprisr,acchnewnpris &
+           ,hnewnsnowr,acchnewnsnow &
+           ,hnewnaggrr,acchnewnaggr &
+           ,hnewngraur,acchnewngrau &
+           ,hnewnrimer,acchnewnrime &
+           ,hnewmprisr,acchnewmpris &
+           ,hnewmsnowr,acchnewmsnow &
+           ,hnewmaggrr,acchnewmaggr &
+           ,hnewmgraur,acchnewmgrau &
+           ,hnewmrimer,acchnewmrime &
            ! MICRO BUDGET PROCESSES (imbudget >=3)
            ,dust1cldrr,accdust1cldr,dust2cldrr,accdust2cldr,dust1drzrr &
            ,accdust1drzr,dust2drzrr,accdust2drzr,regen1cldrr &
@@ -864,6 +877,84 @@ implicit none
               allocate (micro%accrimerainhail(n1,n2,n3))
               micro%accrimerainhail = 0.
            endif
+           allocate (micro%sipnumr(n1,n2,n3))
+           micro%sipnumr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%accsipnum(n1,n2,n3))
+              micro%accsipnum = 0.
+           endif
+           allocate (micro%sipmassr(n1,n2,n3))
+           micro%sipmassr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%accsipmass(n1,n2,n3))
+              micro%accsipmass = 0.
+           endif
+           allocate (micro%hnewnr(n1,n2,n3))
+           micro%hnewnr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewn(n1,n2,n3))
+              micro%acchnewn = 0.
+           endif
+           allocate (micro%hnewnprisr(n1,n2,n3))
+           micro%hnewnprisr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewnpris(n1,n2,n3))
+              micro%acchnewnpris = 0.
+           endif
+           allocate (micro%hnewnsnowr(n1,n2,n3))
+           micro%hnewnsnowr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewnsnow(n1,n2,n3))
+              micro%acchnewnsnow = 0.
+           endif
+           allocate (micro%hnewnaggrr(n1,n2,n3))
+           micro%hnewnaggrr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewnaggr(n1,n2,n3))
+              micro%acchnewnaggr = 0.
+           endif
+           allocate (micro%hnewngraur(n1,n2,n3))
+           micro%hnewngraur = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewngrau(n1,n2,n3))
+              micro%acchnewngrau = 0.
+           endif
+           allocate (micro%hnewnrimer(n1,n2,n3))
+           micro%hnewnrimer = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewnrime(n1,n2,n3))
+              micro%acchnewnrime = 0.
+           endif
+           allocate (micro%hnewmprisr(n1,n2,n3))
+           micro%hnewmprisr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewmpris(n1,n2,n3))
+              micro%acchnewmpris = 0.
+           endif
+           allocate (micro%hnewmsnowr(n1,n2,n3))
+           micro%hnewmsnowr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewmsnow(n1,n2,n3))
+              micro%acchnewmsnow = 0.
+           endif
+           allocate (micro%hnewmaggrr(n1,n2,n3))
+           micro%hnewmaggrr = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewmaggr(n1,n2,n3))
+              micro%acchnewmaggr = 0.
+           endif
+           allocate (micro%hnewmgraur(n1,n2,n3))
+           micro%hnewmgraur = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewmgrau(n1,n2,n3))
+              micro%acchnewmgrau = 0.
+           endif
+           allocate (micro%hnewmrimer(n1,n2,n3))
+           micro%hnewmrimer = 0.
+           if(imbudgetacc==1) then
+              allocate (micro%acchnewmrime(n1,n2,n3))
+              micro%acchnewmrime = 0.
+           endif
          endif
          if(imbudget==3 .and. idust>0) then
            allocate (micro%dust1cldrr(n1,n2,n3))
@@ -1582,6 +1673,32 @@ implicit none
     if (allocated(micro%accrimeraingrau)) deallocate (micro%accrimeraingrau)
     if (allocated(micro%rimerainhailr)) deallocate (micro%rimerainhailr)
     if (allocated(micro%accrimerainhail)) deallocate (micro%accrimerainhail)
+    if (allocated(micro%sipnumr)) deallocate (micro%sipnumr)
+    if (allocated(micro%accsipnum)) deallocate (micro%accsipnum)
+    if (allocated(micro%sipmassr)) deallocate (micro%sipmassr)
+    if (allocated(micro%accsipmass)) deallocate (micro%accsipmass)
+    if (allocated(micro%hnewnr)) deallocate (micro%hnewnr)
+    if (allocated(micro%acchnewn)) deallocate (micro%acchnewn)
+    if (allocated(micro%hnewnprisr)) deallocate (micro%hnewnprisr)
+    if (allocated(micro%acchnewnpris)) deallocate (micro%acchnewnpris)
+    if (allocated(micro%hnewnsnowr)) deallocate (micro%hnewnsnowr)
+    if (allocated(micro%acchnewnsnow)) deallocate (micro%acchnewnsnow)
+    if (allocated(micro%hnewnaggrr)) deallocate (micro%hnewnaggrr)
+    if (allocated(micro%acchnewnaggr)) deallocate (micro%acchnewnaggr)
+    if (allocated(micro%hnewngraur)) deallocate (micro%hnewngraur)
+    if (allocated(micro%acchnewngrau)) deallocate (micro%acchnewngrau)
+    if (allocated(micro%hnewnrimer)) deallocate (micro%hnewnrimer)
+    if (allocated(micro%acchnewnrime)) deallocate (micro%acchnewnrime)
+    if (allocated(micro%hnewmprisr)) deallocate (micro%hnewmprisr)
+    if (allocated(micro%acchnewmpris)) deallocate (micro%acchnewmpris)
+    if (allocated(micro%hnewmsnowr)) deallocate (micro%hnewmsnowr)
+    if (allocated(micro%acchnewmsnow)) deallocate (micro%acchnewmsnow)
+    if (allocated(micro%hnewmaggrr)) deallocate (micro%hnewmaggrr)
+    if (allocated(micro%acchnewmaggr)) deallocate (micro%acchnewmaggr)
+    if (allocated(micro%hnewmgraur)) deallocate (micro%hnewmgraur)
+    if (allocated(micro%acchnewmgrau)) deallocate (micro%acchnewmgrau)
+    if (allocated(micro%hnewmrimer)) deallocate (micro%hnewmrimer)
+    if (allocated(micro%acchnewmrime)) deallocate (micro%acchnewmrime)
 
     !COMPUTE AND OUTPUT MICRO BUDGET PROCESSES (imbudget == 3)
     if (allocated(micro%dust1cldrr)) deallocate (micro%dust1cldrr)
@@ -2747,6 +2864,110 @@ npts=n1*n2*n3
       CALL vtables2 (micro%accrimerainhail(1,1,1),microm%accrimerainhail(1,1,1)  &
                  ,ng, npts, imean,  &
                  'ACCRIMERAINHAIL :3:anal:mpti')
+   if (allocated(micro%sipnumr)) &
+      CALL vtables2 (micro%sipnumr(1,1,1),microm%sipnumr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'SIPNUMR :3:anal:mpti')
+   if (allocated(micro%accsipnum)) &
+      CALL vtables2 (micro%accsipnum(1,1,1),microm%accsipnum(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCSIPNUM :3:anal:mpti')
+   if (allocated(micro%sipmassr)) &
+      CALL vtables2 (micro%sipmassr(1,1,1),microm%sipmassr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'SIPMASSR :3:anal:mpti')
+   if (allocated(micro%accsipmass)) &
+      CALL vtables2 (micro%accsipmass(1,1,1),microm%accsipmass(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCSIPMASS :3:anal:mpti')
+   if (allocated(micro%hnewnr)) &
+      CALL vtables2 (micro%hnewnr(1,1,1),microm%hnewnr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWNR :3:anal:mpti')
+   if (allocated(micro%acchnewn)) &
+      CALL vtables2 (micro%acchnewn(1,1,1),microm%acchnewn(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWN :3:anal:mpti')
+   if (allocated(micro%hnewnprisr)) &
+      CALL vtables2 (micro%hnewnprisr(1,1,1),microm%hnewnprisr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWNPRISR :3:anal:mpti')
+   if (allocated(micro%acchnewnpris)) &
+      CALL vtables2 (micro%acchnewnpris(1,1,1),microm%acchnewnpris(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWNPRIS :3:anal:mpti')
+   if (allocated(micro%hnewnsnowr)) &
+      CALL vtables2 (micro%hnewnsnowr(1,1,1),microm%hnewnsnowr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWNSNOWR :3:anal:mpti')
+   if (allocated(micro%acchnewnsnow)) &
+      CALL vtables2 (micro%acchnewnsnow(1,1,1),microm%acchnewnsnow(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWNSNOW :3:anal:mpti')
+   if (allocated(micro%hnewnaggrr)) &
+      CALL vtables2 (micro%hnewnaggrr(1,1,1),microm%hnewnaggrr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWNAGGRR :3:anal:mpti')
+   if (allocated(micro%acchnewnaggr)) &
+      CALL vtables2 (micro%acchnewnaggr(1,1,1),microm%acchnewnaggr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWNAGGR :3:anal:mpti')
+   if (allocated(micro%hnewngraur)) &
+      CALL vtables2 (micro%hnewngraur(1,1,1),microm%hnewngraur(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWNGRAUR :3:anal:mpti')
+   if (allocated(micro%acchnewngrau)) &
+      CALL vtables2 (micro%acchnewngrau(1,1,1),microm%acchnewngrau(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWNGRAU :3:anal:mpti')
+   if (allocated(micro%hnewnrimer)) &
+      CALL vtables2 (micro%hnewnrimer(1,1,1),microm%hnewnrimer(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWNRIMER :3:anal:mpti')
+   if (allocated(micro%acchnewnrime)) &
+      CALL vtables2 (micro%acchnewnrime(1,1,1),microm%acchnewnrime(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWNRIME :3:anal:mpti')
+   if (allocated(micro%hnewmprisr)) &
+      CALL vtables2 (micro%hnewmprisr(1,1,1),microm%hnewmprisr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWMPRISR :3:anal:mpti')
+   if (allocated(micro%acchnewmpris)) &
+      CALL vtables2 (micro%acchnewmpris(1,1,1),microm%acchnewmpris(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWMPRIS :3:anal:mpti')
+   if (allocated(micro%hnewmsnowr)) &
+      CALL vtables2 (micro%hnewmsnowr(1,1,1),microm%hnewmsnowr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWMSNOWR :3:anal:mpti')
+   if (allocated(micro%acchnewmsnow)) &
+      CALL vtables2 (micro%acchnewmsnow(1,1,1),microm%acchnewmsnow(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWMSNOW :3:anal:mpti')
+   if (allocated(micro%hnewmaggrr)) &
+      CALL vtables2 (micro%hnewmaggrr(1,1,1),microm%hnewmaggrr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWMAGGRR :3:anal:mpti')
+   if (allocated(micro%acchnewmaggr)) &
+      CALL vtables2 (micro%acchnewmaggr(1,1,1),microm%acchnewmaggr(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWMAGGR :3:anal:mpti')
+   if (allocated(micro%hnewmgraur)) &
+      CALL vtables2 (micro%hnewmgraur(1,1,1),microm%hnewmgraur(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWMGRAUR :3:anal:mpti')
+   if (allocated(micro%acchnewmgrau)) &
+      CALL vtables2 (micro%acchnewmgrau(1,1,1),microm%acchnewmgrau(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWMGRAU :3:anal:mpti')
+   if (allocated(micro%hnewmrimer)) &
+      CALL vtables2 (micro%hnewmrimer(1,1,1),microm%hnewmrimer(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'HNEWMRIMER :3:anal:mpti')
+   if (allocated(micro%acchnewmrime)) &
+      CALL vtables2 (micro%acchnewmrime(1,1,1),microm%acchnewmrime(1,1,1)  &
+                 ,ng, npts, imean,  &
+                 'ACCHNEWMRIME :3:anal:mpti')
 
 ! Process rates (imbudget == 3)
    if (allocated(micro%dust1cldrr)) &
