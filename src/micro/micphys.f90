@@ -117,6 +117,11 @@ real, dimension(nzpmax) :: xinuchomr,xinuccontr,xinucifnr,xinuchazr   &
 ,xrimecldsnow,xrimecldaggr,xrimecldgrau,xrimecldhail,xrain2pr        &
 ,xrain2sn,xrain2ag,xrain2gr,xrain2ha,xaggrselfpris                   &
 ,xaggrselfsnow,xaggrprissnow
+!Rime splinters and new hailstones (imbudget>=2): number [#/kg] and mass
+![kg/kg] made during one step
+real, dimension(nzpmax) :: xsipnum,xsipmass,xhnewn                    &
+,xhnewnpris,xhnewnsnow,xhnewnaggr,xhnewngrau,xhnewnrime              &
+,xhnewmpris,xhnewmsnow,xhnewmaggr,xhnewmgrau,xhnewmrime
 
 !For imbudget>=3
 real, dimension(nzpmax) :: xdust1cldr,xdust2cldr,xdust1drzr,xdust2drzr

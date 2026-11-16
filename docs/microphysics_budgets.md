@@ -159,6 +159,43 @@ step. All of them are replaced as follows:
 The bin microphysics allocates only a subset of these processes. See the
 `level == 4` block of `alloc_micro()` in `mem_micro.f90` for the exact set.
 
+## Rime splinters and new hailstones
+
+`IMBUDGET>=2` also writes how many ice particles two processes create. Neither
+had any output before. Each rate has an `ACC<NAME>` run total, as above.
+
+| Rate | Units | What it counts |
+|---|---|---|
+| `SIPNUMR` | #/kg/s | Rime splinters: pristine ice made when ice rimes cloud droplets at −3 to −8 °C (Hallett–Mossop). |
+| `SIPMASSR` | kg/kg/s | Mass of those splinters, taken from the cloud water. |
+| `HNEWNR` | #/kg/s | New hailstones, by every route. |
+| `HNEWNPRISR`, `HNEWMPRISR` | #/kg/s, kg/kg/s | New hailstones and their mass from rain that collects pristine ice (Ferrier 1994 frozen drops). |
+| `HNEWNSNOWR`, `HNEWMSNOWR` | #/kg/s, kg/kg/s | The same, rain that collects snow. |
+| `HNEWNAGGRR`, `HNEWMAGGRR` | #/kg/s, kg/kg/s | The same, rain that collects aggregates. |
+| `HNEWNGRAUR`, `HNEWMGRAUR` | #/kg/s, kg/kg/s | The same, rain that collects graupel. |
+| `HNEWNRIMER`, `HNEWMRIMER` | #/kg/s, kg/kg/s | Graupel that keeps rimed liquid and moves to hail. |
+
+The mass of a new hailstone is the rain plus the ice that freeze into it.
+
+The rates come from two places, and the difference matters:
+
+- `SIPNUMR`, `SIPMASSR` and `HNEWNR` are read in `colxfers()`
+  (`mic_coll.f90`) after its limiters. A limiter scales down transfers that
+  would remove more of a category than exists. These three rates are therefore
+  what the model applied.
+- The per-route rates are recorded where each collision is computed (`col3()`,
+  `auto_accret_ice()`, `col2()`), before those limiters. Where a limiter acts,
+  the routes can add up to slightly more than `HNEWNR`.
+
+The splinter number uses the same units as the number transfer that RAMS
+applies to pristine ice. That transfer adds `sip`, which `auto_accret_ice()` and
+`col2()` compute per cubic metre, to a number per kilogram of air. `SIPNUMR`
+reports the change in pristine-ice number per kilogram that the model made,
+including that mismatch.
+
+These diagnostics only read the transfer arrays and fill their own arrays, so
+they do not change the simulation.
+
 ## Adding a new budget process
 
 1. Add its base name to the declaration lists in `mem_micro.f90`: `<name>r` and

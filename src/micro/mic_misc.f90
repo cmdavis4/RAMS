@@ -497,6 +497,19 @@ if(imbudget>=2) then
    xaggrselfpris(k) = 0.
    xaggrselfsnow(k) = 0.
    xaggrprissnow(k) = 0.
+   xsipnum(k) = 0.
+   xsipmass(k) = 0.
+   xhnewn(k) = 0.
+   xhnewnpris(k) = 0.
+   xhnewnsnow(k) = 0.
+   xhnewnaggr(k) = 0.
+   xhnewngrau(k) = 0.
+   xhnewnrime(k) = 0.
+   xhnewmpris(k) = 0.
+   xhnewmsnow(k) = 0.
+   xhnewmaggr(k) = 0.
+   xhnewmgrau(k) = 0.
+   xhnewmrime(k) = 0.
  enddo
 endif
 if(imbudget==3 .and. idust>=1) then
