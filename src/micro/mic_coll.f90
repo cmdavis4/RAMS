@@ -507,7 +507,8 @@ endif
    rsip = sip * emb0(3) * dn0i(k)
    qrsip = qcoal * rsip
    rcoal = rcoal - rsip
-   enxfer(k,jcat,3) = enxfer(k,jcat,3) + sip
+   !sip is #/m^3, so convert it to #/kg with dn0i like rsip
+   enxfer(k,jcat,3) = enxfer(k,jcat,3) + sip * dn0i(k)
    rxfer(k,jcat,3)  = rxfer(k,jcat,3) + rsip
    qrxfer(k,jcat,3) = qrxfer(k,jcat,3) + qrsip
  endif
