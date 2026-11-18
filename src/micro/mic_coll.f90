@@ -1053,8 +1053,10 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
       area = cx(k,my) * dn0(k) * sipfac(jhcaty) * emb(k,my)  &
          ** (2.*pwmasi(jhcaty))
       it = nint(emb(k,mx) / emb1(mx) * 5000.)
-      cn13 = colnum * gamsip13(mxx,it) / (area * dtlt)
-      cn24 = min(cx(k,mx)*dn0(k),colnum0) * gamsip24(mxx,it)
+      !colnum and colnum0 are #/kg (colfacc), but the splinter formula
+      !needs droplets per m^3 of air, so convert them with dn0
+      cn13 = colnum * dn0(k) * gamsip13(mxx,it) / (area * dtlt)
+      cn24 = min(cx(k,mx),colnum0) * dn0(k) * gamsip24(mxx,it)
       sip = 9.1e-10 * cn24 * cn13 ** .93
       if (tcoal .lt. -5.) then
          sip = 0.33333 * (tcoal + 8.) * sip
@@ -1065,7 +1067,8 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
       qrsip = qcoal * rsip
       rcoal = rcoal - rsip
       qrcoal = qrcoal - qrsip
-      enxfer(k,mx,3) = enxfer(k,mx,3) + sip
+      !sip is #/m^3, so convert it to #/kg with dn0i like rsip
+      enxfer(k,mx,3) = enxfer(k,mx,3) + sip * dn0i(k)
       rxfer(k,mx,3) = rxfer(k,mx,3) + rsip
       qrxfer(k,mx,3) = qrxfer(k,mx,3) + qrsip
    endif
