@@ -196,6 +196,11 @@ The rates come from two places, and the difference matters:
   `auto_accret_ice()`, `col2()`), before those limiters. Where a limiter acts,
   the routes can add up to slightly more than `HNEWNR`.
 
+`ISIP` (in `$MODEL_OPTIONS`) switches rime splintering off when set to 0.
+It gates both splinter code paths, `auto_accret_ice()` (`IRIME=1`) and
+`col2()` (`IRIME=0`). Rime splintering is the only secondary ice process in
+RAMS. With `ISIP=0`, `SIPNUMR` and `SIPMASSR` stay zero.
+
 The splinter number uses the same units as the number transfer that RAMS
 applies to pristine ice. That transfer adds `sip`, which `auto_accret_ice()` and
 `col2()` compute per cubic metre, to a number per kilogram of air. `SIPNUMR`
