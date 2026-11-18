@@ -547,15 +547,16 @@ endif
  if(lcat.ne.ccat) &
    qrxfer(k,lcat,ccat) = qrxfer(k,lcat,ccat) + qx(k,lcat) * ytoz
 
- enxfer(k,jcat,jcat) = enxfer(k,jcat,jcat) + min(uncld,cx(k,mx))
+ !uncld is #/m^3, so convert it to #/kg with dn0i before comparing with cx
+ enxfer(k,jcat,jcat) = enxfer(k,jcat,jcat) + min(uncld*dn0i(k),cx(k,jcat))
  if(lcat.ne.ccat) enxfer(k,lcat,ccat) = enxfer(k,lcat,ccat) &
-   + ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
+   + ytoz * min(uncld*dn0i(k),cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
 
  !Budget: graupel that keeps rimed liquid becomes new hail (number, and
  !the cloud and graupel mass that goes to hail)
  if(imbudget >= 2 .and. lcat.eq.6 .and. ccat.eq.7) then
    xhnewnrime(k) = xhnewnrime(k) + budget_scalet &
-     * ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
+     * ytoz * min(uncld*dn0i(k),cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
    xhnewmrime(k) = xhnewmrime(k) + (xtoz + ytoz) * budget_scalet
  endif
 
