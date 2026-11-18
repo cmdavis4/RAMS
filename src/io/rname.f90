@@ -25,7 +25,7 @@ character(len=*) :: group,vr,cc
 real :: ff
 integer :: ii,nv
 integer :: inrflg
-integer, parameter ::nvgrid=38,nvstrt=79,nvindat=177,nvsound=13
+integer, parameter ::nvgrid=38,nvstrt=79,nvindat=178,nvsound=13
 integer ::  igrids(nvgrid),istart(nvstrt),iindat(nvindat),isound(nvsound)
 character(len=16) :: grids(nvgrid),start(nvstrt),indat(nvindat),sound(nvsound)
 data igrids/nvgrid*0/,istart/nvstrt*0/,iindat/nvindat*0/,isound/nvsound*0/
@@ -75,8 +75,8 @@ DATA INDAT/  &
      ,'ICVERT','ICKMAX','CZRAD','ICKCENT','CDIVMAX','CTAU','CTMAX'       &
      ,'IRCE','RCE_SZEN','RCE_SOLC','RCE_UBMN','RCE_BUBL','LEVEL','ISCM'  &
      ,'ICHECKMIC','ITRACER','ITRACHIST','IMBUDGET','IMBUDGETACC','IUVWTEND'  &
-     ,'IRIME','IPLAWS','ISEDIM','IKERNELA','ICLOUD','IDRIZ','IRAIN','IPRIS'  &
-     ,'ISNOW','IAGGR'                                                    &
+     ,'IRIME','ISIP','IPLAWS','ISEDIM','IKERNELA','ICLOUD','IDRIZ','IRAIN'  &
+     ,'IPRIS','ISNOW','IAGGR'                                            &
      ,'IGRAUP','IHAIL','CPARM','DPARM','RPARM','PPARM','SPARM','APARM'   &
      ,'GPARM','HPARM','GNU','HUCMFILE','NDTCOLL','IAEROSOL','ISALT'      &
      ,'IDUST','IDUSTLOFT','DUSTFILE','ICCNLEV','IIFN','IIFN_FORMULA'     &
@@ -372,6 +372,8 @@ IF(GROUP.EQ.'$MODEL_OPTIONS') THEN
  !          2=full momentum budget (PGF/advection/diffusion/coriolis/rayleigh)
  IF(VR.EQ.'IUVWTEND')     CALL varseti (VR,IUVWTEND,NV,1,II,0,2)
  IF(VR.EQ.'IRIME')        CALL varseti (VR,IRIME,NV,1,II,0,1)
+ !ISIP: 1=Hallett-Mossop rime splintering on (default RAMS), 0=off
+ IF(VR.EQ.'ISIP')         CALL varseti (VR,ISIP,NV,1,II,0,1)
  IF(VR.EQ.'IPLAWS')       CALL varseti (VR,IPLAWS,NV,1,II,0,2)
  IF(VR.EQ.'ISEDIM')       CALL varseti (VR,ISEDIM,NV,1,II,0,1)
  IF(VR.EQ.'IKERNELA')     CALL varseti (VR,IKERNELA,NV,1,II,1,2)
@@ -574,6 +576,7 @@ WRITE(6,'(100(3(A19,I5)/))')         &
  ,'IMBUDGETACC=',IMBUDGETACC         &
  ,'IUVWTEND=',IUVWTEND               &
  ,'IRIME=',IRIME                     &
+ ,'ISIP=',ISIP                       &
  ,'IPLAWS=',IPLAWS                   &
  ,'ISEDIM=',ISEDIM                   &
  ,'IKERNELA=',IKERNELA               &
