@@ -341,6 +341,10 @@ elseif (level .eq. 3) then
   print*,'FATAL - IAEROREGEN OUT OF RANGE: MUST BE 0-1'
   IFATERR = IFATERR + 1
  endif
+ if (isip .lt. 0 .or. isip .gt. 1) THEN
+  print*,'FATAL - ISIP OUT OF RANGE: MUST BE 0-1'
+  IFATERR = IFATERR + 1
+ endif
 
  if (icloud .lt. 5) then
   if (idriz .ge. 5) then
@@ -444,6 +448,7 @@ elseif (level .eq. 4) then
        itrkdustifn > 0 .or. &
        itrkregen   > 0 .or. &
        iaeroregen  < 1 .or. &
+       isip        < 1 .or. &
        icheckmic   > 0) THEN
     print*,'FATAL - The following microphysics ON/OFF switches are not used'
     print*,'in HUCM Bin Microphysics, so set them to zero for OFF.'
@@ -451,7 +456,7 @@ elseif (level .eq. 4) then
     print*,'ICLOUD, IDRIZ, IRAIN, ISNOW, IAGGR, IAEROSOL' 
     print*,'IABCARB, ISALT, IDUST, ICCNLEV, IAERORAD, IAERODEP, IAEROPRNT' 
     print*,'ITRKEPSILON, ITRKDUST, ITRKDUSTIFN, ITRKREGEN, ICHECKMIC.'
-    print*,'IAEROREGEN must be left at 1.'
+    print*,'IAEROREGEN and ISIP must be left at 1.'
     print*,''
     print*,'HUCM only uses the following microphysics flags:'
     print*,''

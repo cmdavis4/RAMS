@@ -29,7 +29,7 @@ implicit none
   !Saleeby(2016)
   !Increment memory buffer size here if you add RAMSIN Namelist variables.
   !Add to the appropriate section below as (#-of-them * arraysize).
-  nwords = 228 * 1                 & !single values (added NFLUX_FORCINGS, IUVWTEND, ITRKREGEN, IMBUDGETACC, IAEROREGEN)
+  nwords = 229 * 1                 & !single values (added NFLUX_FORCINGS, IUVWTEND, ITRKREGEN, IMBUDGETACC, IAEROREGEN, ISIP)
          +   1 * nflexparams        & !flexparams array (mem_flexparams)
          +   1 * 8                 & !micro (8-hydromet types for gnu)
          +   3 * aerocat           & !micro (number aerosol species)
@@ -301,6 +301,7 @@ implicit none
     CALL par_put_int   (IMBUDGETACC,1)
     CALL par_put_int   (IUVWTEND,1)
     CALL par_put_int   (IRIME,1)
+    CALL par_put_int   (ISIP,1)
     CALL par_put_int   (IPLAWS,1)
     CALL par_put_int   (ISEDIM,1)
     CALL par_put_int   (ICLOUD,1)
@@ -656,6 +657,7 @@ implicit none
     CALL par_get_int   (IMBUDGETACC,1)
     CALL par_get_int   (IUVWTEND,1)
     CALL par_get_int   (IRIME,1)
+    CALL par_get_int   (ISIP,1)
     CALL par_get_int   (IPLAWS,1)
     CALL par_get_int   (ISEDIM,1)
     CALL par_get_int   (ICLOUD,1)

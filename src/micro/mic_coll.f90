@@ -487,7 +487,9 @@ endif
  coalliq = rcoal * fracliq
 
  !Secondary Ice Production Based on Hydrometeor Internal Temperature
- if(tcoal.gt.-8.0.and.tcoal.lt.-3.0 .and. (jnmb(jcat)>=5.or.jnmb(lcat)>=5))then
+ !ISIP=0 switches rime splintering off
+ if(isip==1 .and. tcoal.gt.-8.0.and.tcoal.lt.-3.0 .and. &
+    (jnmb(jcat)>=5.or.jnmb(lcat)>=5))then
    jhcaty=jhcat(k,lcat)
    area = cx(k,lcat) * dn0(k) * sipfac(jhcaty) * emb(k,lcat)  &
       ** (2.*pwmasi(jhcaty))
@@ -1041,7 +1043,9 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
 ! prognostic for at least one of the two hydromet species involved. This is
 ! specified above in the calculations for "colnum".
 
-   if (tcoal.gt.-8.0 .and. tcoal.lt.-3.0 .and. (jnmb(mx)>=5.or.jnmb(my)>=5)) then
+   !ISIP=0 switches rime splintering off
+   if (isip==1 .and. tcoal.gt.-8.0 .and. tcoal.lt.-3.0 .and. &
+       (jnmb(mx)>=5.or.jnmb(my)>=5)) then
       mxx=0
       if(mx==1) mxx=1 !uses gamsip(1,it) for cloud1 set in mic_init.f90
       if(mx==8) mxx=2 !uses gamsip(2,it) for cloud2 set in mic_init.f90
