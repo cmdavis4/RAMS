@@ -64,6 +64,14 @@ implicit none
    real, allocatable, dimension(:,:,:,:) :: &
             fncn,ffcd,ffic,ffip,ffid,ffsn,ffgl,ffhl,ffin
 
+   ! Audit test harness: accumulated column conservation diagnostics,
+   ! dimensioned by (nxp,nyp)
+   real, allocatable, dimension(:,:) :: &
+      consw_mean,consw_vapor,consw_coll,consw_melt &
+     ,consw_cldnuc,consw_icenuc,consw_sedim,consw_negadj &
+     ,consn_mean,consn_vapor,consn_coll,consn_melt &
+     ,consn_cldnuc,consn_icenuc,consn_sedim,consn_negadj
+
    ! Variables to be dimensioned by (nxp,nyp)
    real, allocatable, dimension(:,:) :: &
                           accpr,accpp,accps,accpa,accpg,accph,accpd &
@@ -179,6 +187,23 @@ implicit none
       endif
 
       if (level == 3) then
+         !Audit test harness: column conservation diagnostics
+         allocate (micro%consw_mean(n2,n3))
+         allocate (micro%consw_vapor(n2,n3))
+         allocate (micro%consw_coll(n2,n3))
+         allocate (micro%consw_melt(n2,n3))
+         allocate (micro%consw_cldnuc(n2,n3))
+         allocate (micro%consw_icenuc(n2,n3))
+         allocate (micro%consw_sedim(n2,n3))
+         allocate (micro%consw_negadj(n2,n3))
+         allocate (micro%consn_mean(n2,n3))
+         allocate (micro%consn_vapor(n2,n3))
+         allocate (micro%consn_coll(n2,n3))
+         allocate (micro%consn_melt(n2,n3))
+         allocate (micro%consn_cldnuc(n2,n3))
+         allocate (micro%consn_icenuc(n2,n3))
+         allocate (micro%consn_sedim(n2,n3))
+         allocate (micro%consn_negadj(n2,n3))
          if(ipris>=5 .and. (iifn==1.or.iifn==2)) allocate (micro%cifnp(n1,n2,n3))
          if(idriz >= 1)  then
             allocate (micro%rdp(n1,n2,n3))
@@ -621,6 +646,22 @@ implicit none
    if (allocated(micro%pcpvd))   deallocate (micro%pcpvd)
 
    if (allocated(micro%accpr))   deallocate (micro%accpr)
+   if (allocated(micro%consw_mean)) deallocate (micro%consw_mean)
+   if (allocated(micro%consw_vapor)) deallocate (micro%consw_vapor)
+   if (allocated(micro%consw_coll)) deallocate (micro%consw_coll)
+   if (allocated(micro%consw_melt)) deallocate (micro%consw_melt)
+   if (allocated(micro%consw_cldnuc)) deallocate (micro%consw_cldnuc)
+   if (allocated(micro%consw_icenuc)) deallocate (micro%consw_icenuc)
+   if (allocated(micro%consw_sedim)) deallocate (micro%consw_sedim)
+   if (allocated(micro%consw_negadj)) deallocate (micro%consw_negadj)
+   if (allocated(micro%consn_mean)) deallocate (micro%consn_mean)
+   if (allocated(micro%consn_vapor)) deallocate (micro%consn_vapor)
+   if (allocated(micro%consn_coll)) deallocate (micro%consn_coll)
+   if (allocated(micro%consn_melt)) deallocate (micro%consn_melt)
+   if (allocated(micro%consn_cldnuc)) deallocate (micro%consn_cldnuc)
+   if (allocated(micro%consn_icenuc)) deallocate (micro%consn_icenuc)
+   if (allocated(micro%consn_sedim)) deallocate (micro%consn_sedim)
+   if (allocated(micro%consn_negadj)) deallocate (micro%consn_negadj)
    if (allocated(micro%accpp))   deallocate (micro%accpp)
    if (allocated(micro%accps))   deallocate (micro%accps)
    if (allocated(micro%accpa))   deallocate (micro%accpa)
@@ -1494,6 +1535,71 @@ npts=n2*n3
       CALL vtables2 (micro%accpr(1,1),microm%accpr(1,1)  &
                  ,ng, npts, imean,  &
                  'ACCPR :2:anal:mpti')
+   !Audit test harness: column conservation diagnostics
+   if (allocated(micro%consw_mean)) &
+      CALL vtables2 (micro%consw_mean(1,1),microm%consw_mean(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_MEAN :2:anal:mpti')
+   if (allocated(micro%consw_vapor)) &
+      CALL vtables2 (micro%consw_vapor(1,1),microm%consw_vapor(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_VAPOR :2:anal:mpti')
+   if (allocated(micro%consw_coll)) &
+      CALL vtables2 (micro%consw_coll(1,1),microm%consw_coll(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_COLL :2:anal:mpti')
+   if (allocated(micro%consw_melt)) &
+      CALL vtables2 (micro%consw_melt(1,1),microm%consw_melt(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_MELT :2:anal:mpti')
+   if (allocated(micro%consw_cldnuc)) &
+      CALL vtables2 (micro%consw_cldnuc(1,1),microm%consw_cldnuc(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_CLDNUC :2:anal:mpti')
+   if (allocated(micro%consw_icenuc)) &
+      CALL vtables2 (micro%consw_icenuc(1,1),microm%consw_icenuc(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_ICENUC :2:anal:mpti')
+   if (allocated(micro%consw_sedim)) &
+      CALL vtables2 (micro%consw_sedim(1,1),microm%consw_sedim(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_SEDIM :2:anal:mpti')
+   if (allocated(micro%consw_negadj)) &
+      CALL vtables2 (micro%consw_negadj(1,1),microm%consw_negadj(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_NEGADJ :2:anal:mpti')
+   if (allocated(micro%consn_mean)) &
+      CALL vtables2 (micro%consn_mean(1,1),microm%consn_mean(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_MEAN :2:anal:mpti')
+   if (allocated(micro%consn_vapor)) &
+      CALL vtables2 (micro%consn_vapor(1,1),microm%consn_vapor(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_VAPOR :2:anal:mpti')
+   if (allocated(micro%consn_coll)) &
+      CALL vtables2 (micro%consn_coll(1,1),microm%consn_coll(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_COLL :2:anal:mpti')
+   if (allocated(micro%consn_melt)) &
+      CALL vtables2 (micro%consn_melt(1,1),microm%consn_melt(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_MELT :2:anal:mpti')
+   if (allocated(micro%consn_cldnuc)) &
+      CALL vtables2 (micro%consn_cldnuc(1,1),microm%consn_cldnuc(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_CLDNUC :2:anal:mpti')
+   if (allocated(micro%consn_icenuc)) &
+      CALL vtables2 (micro%consn_icenuc(1,1),microm%consn_icenuc(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_ICENUC :2:anal:mpti')
+   if (allocated(micro%consn_sedim)) &
+      CALL vtables2 (micro%consn_sedim(1,1),microm%consn_sedim(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_SEDIM :2:anal:mpti')
+   if (allocated(micro%consn_negadj)) &
+      CALL vtables2 (micro%consn_negadj(1,1),microm%consn_negadj(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_NEGADJ :2:anal:mpti')
    if (allocated(micro%accpp)) &
       CALL vtables2 (micro%accpp(1,1),microm%accpp(1,1)  &
                  ,ng, npts, imean,  &

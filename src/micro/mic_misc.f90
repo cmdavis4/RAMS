@@ -575,6 +575,23 @@ endif
 if(mod(time+0.001,frq).lt.dtlt .or. time.lt.0.001)then
  if(iprntstmt>=1 .and. imbudget>=1 .and. i==2 .and. j==2 .and. print_msg) &
    print*,'Resetting micro budgets',time,ngr
+ !Audit test harness: the conservation diagnostics restart with the budgets
+  micro%consw_mean(i,j) = 0.
+  micro%consw_vapor(i,j) = 0.
+  micro%consw_coll(i,j) = 0.
+  micro%consw_melt(i,j) = 0.
+  micro%consw_cldnuc(i,j) = 0.
+  micro%consw_icenuc(i,j) = 0.
+  micro%consw_sedim(i,j) = 0.
+  micro%consw_negadj(i,j) = 0.
+  micro%consn_mean(i,j) = 0.
+  micro%consn_vapor(i,j) = 0.
+  micro%consn_coll(i,j) = 0.
+  micro%consn_melt(i,j) = 0.
+  micro%consn_cldnuc(i,j) = 0.
+  micro%consn_icenuc(i,j) = 0.
+  micro%consn_sedim(i,j) = 0.
+  micro%consn_negadj(i,j) = 0.
  if(imbudget>=1)then
   do k = 1,m1
    xlatheatvapt(k)     = 0.
@@ -1618,3 +1635,155 @@ enddo
   
 return
 END SUBROUTINE sedim_trubin
+
+!##############################################################################
+Subroutine cons_column_weights (m1,dn0,rtgt,zm)
+
+! Audit test harness: air mass per unit area of each level (kg/m2). It turns
+! mixing ratios (kg/kg, #/kg) into column totals (kg/m2, #/m2).
+!
+! m1   (integer): number of vertical levels
+! dn0  (real, m1): base-state air density (kg/m3)
+! rtgt (real): terrain-following stretch factor of the column
+! zm   (real, m1): momentum-level heights of the unstretched grid (m)
+
+use micphys
+
+implicit none
+
+integer :: m1,k
+real :: rtgt
+real, dimension(m1) :: dn0,zm
+
+! Density times the physical thickness of each thermodynamic level
+do k = 2,m1-1
+   cons_colwt(k) = dn0(k) * rtgt * (zm(k) - zm(k-1))
+enddo
+
+return
+END SUBROUTINE cons_column_weights
+
+!##############################################################################
+Subroutine cons_column_totals (m1,water,include_hydrometeors,total_water,total_number)
+
+! Audit test harness: column water (kg/m2) and hydrometeor number (#/m2) of the
+! present column, from the scratch arrays rx and cx.
+!
+! m1    (integer): number of vertical levels
+! water (real, m1): vapor rv when include_hydrometeors is true, or total
+!       water rtp when it is false (kg/kg)
+! include_hydrometeors (logical): add the hydrometeor mixing ratios rx
+! total_water  (real(8)): column water (kg/m2)
+! total_number (real(8)): column hydrometeor number (#/m2)
+
+use micphys
+
+implicit none
+
+integer :: m1,k,lcat
+real, dimension(m1) :: water
+logical :: include_hydrometeors
+real(kind=8) :: total_water,total_number
+
+total_water = 0.d0
+total_number = 0.d0
+do k = 2,m1-1
+   ! Vapor or total water of this level
+   total_water = total_water + dble(water(k)) * dble(cons_colwt(k))
+   do lcat = 1,ncat
+      if (jnmb(lcat) >= 1) then
+         ! Hydrometeor mass, unless the water argument already holds it
+         if (include_hydrometeors) &
+            total_water = total_water + dble(rx(k,lcat)) * dble(cons_colwt(k))
+         ! Hydrometeor number
+         total_number = total_number + dble(cx(k,lcat)) * dble(cons_colwt(k))
+      endif
+   enddo
+enddo
+
+return
+END SUBROUTINE cons_column_totals
+
+!##############################################################################
+Subroutine cons_stage_start (m1,water,include_hydrometeors)
+
+! Audit test harness: store the column totals at the start of a stage.
+!
+! m1, water, include_hydrometeors: as in cons_column_totals
+
+use micphys
+
+implicit none
+
+integer :: m1
+real, dimension(m1) :: water
+logical :: include_hydrometeors
+
+CALL cons_column_totals (m1,water,include_hydrometeors,cons_w0,cons_n0)
+
+return
+END SUBROUTINE cons_stage_start
+
+!##############################################################################
+Subroutine cons_stage_end (m1,water,include_hydrometeors,surface_loss,istage)
+
+! Audit test harness: add the change since cons_stage_start to stage istage.
+!
+! m1, water, include_hydrometeors: as in cons_column_totals
+! surface_loss (real): water that left through the ground in this stage
+!       (kg/m2); added back so that a conserving stage gives zero
+! istage (integer): stage index (icons_* in micphys)
+
+use micphys
+
+implicit none
+
+integer :: m1,istage
+real, dimension(m1) :: water
+logical :: include_hydrometeors
+real :: surface_loss
+real(kind=8) :: total_water,total_number
+
+CALL cons_column_totals (m1,water,include_hydrometeors,total_water,total_number)
+! Water change, with the surface loss added back
+cons_dw(istage) = cons_dw(istage) + (total_water - cons_w0) + dble(surface_loss)
+! Number change
+cons_dn(istage) = cons_dn(istage) + (total_number - cons_n0)
+
+return
+END SUBROUTINE cons_stage_end
+
+!##############################################################################
+Subroutine cons_copyback (i,j,micro)
+
+! Audit test harness: add the present column's stage changes to the
+! accumulated output fields.
+!
+! i, j (integer): column indices
+! micro (micro_vars): microphysics fields of the present grid
+
+use mem_micro
+use micphys
+
+implicit none
+
+type (micro_vars) :: micro
+integer :: i,j
+
+micro%consw_mean(i,j) = micro%consw_mean(i,j) + real(cons_dw(icons_mean))
+micro%consw_vapor(i,j) = micro%consw_vapor(i,j) + real(cons_dw(icons_vapor))
+micro%consw_coll(i,j) = micro%consw_coll(i,j) + real(cons_dw(icons_coll))
+micro%consw_melt(i,j) = micro%consw_melt(i,j) + real(cons_dw(icons_melt))
+micro%consw_cldnuc(i,j) = micro%consw_cldnuc(i,j) + real(cons_dw(icons_cldnuc))
+micro%consw_icenuc(i,j) = micro%consw_icenuc(i,j) + real(cons_dw(icons_icenuc))
+micro%consw_sedim(i,j) = micro%consw_sedim(i,j) + real(cons_dw(icons_sedim))
+micro%consn_mean(i,j) = micro%consn_mean(i,j) + real(cons_dn(icons_mean))
+micro%consn_vapor(i,j) = micro%consn_vapor(i,j) + real(cons_dn(icons_vapor))
+micro%consn_coll(i,j) = micro%consn_coll(i,j) + real(cons_dn(icons_coll))
+micro%consn_melt(i,j) = micro%consn_melt(i,j) + real(cons_dn(icons_melt))
+micro%consn_cldnuc(i,j) = micro%consn_cldnuc(i,j) + real(cons_dn(icons_cldnuc))
+micro%consn_icenuc(i,j) = micro%consn_icenuc(i,j) + real(cons_dn(icons_icenuc))
+micro%consn_sedim(i,j) = micro%consn_sedim(i,j) + real(cons_dn(icons_sedim))
+
+return
+END SUBROUTINE cons_copyback

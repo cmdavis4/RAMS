@@ -148,6 +148,8 @@ do j = ja,jz
          )
       !Copy local variables back to global variables
       CALL copyback (mzp,k2,k3,i,j,micro_g(ngr))
+      !Audit test harness: add this column's stage changes to the diagnostics
+      CALL cons_copyback (i,j,micro_g(ngr))
       !Quick way to view total accum precip
       !Good for testing in SEQUENTIAL mode - not for testing in PARALLEL
       sumcheck=0
@@ -271,12 +273,21 @@ save
 ! Compute vapor diffusion terms
  CALL each_column (m1,k1,k2,rv(1),dn0(1))
 
+! Audit test harness: column weights, and no stage changes yet in this column
+ CALL cons_column_weights (m1,dn0(1),rtgt,zm)
+ cons_dw(1:ncons) = 0.d0
+ cons_dn(1:ncons) = 0.d0
+ CALL cons_stage_start (m1,rv(1),.true.)
+
 ! Diagnose hydrometeor mean mass emb, and if necessary, number concentration.
 do lcat = 1,8
    if (jnmb(lcat) .ge. 1) then
       CALL enemb (m1,k1,k2,lcat,dn0(1))
    endif
 enddo
+
+! Audit test harness: end of the mean-mass diagnosis stage
+ CALL cons_stage_end (m1,rv(1),.true.,0.,icons_mean)
 
 ! Evaluate radiative heating rates if using Harrington radiation scheme
 if (mod(time + .001,radfrq) .lt. dtlt .or. time .lt. .001) then
@@ -325,6 +336,9 @@ if (mod(time + .001,radfrq) .lt. dtlt .or. time .lt. .001) then
    endif
 endif
 
+! Audit test harness: start of the vapor-diffusion stage
+ CALL cons_stage_start (m1,rv(1),.true.)
+
 ! Save rx and qx before vapor diffusion.
 rx_lhr = rx
 qx_lhr = qx
@@ -365,6 +379,10 @@ enddo
 
 ! Add call to update LHR theta after vapor diffusion
  CALL calc_lhr_vap (k1,k2)
+
+! Audit test harness: end of vapor diffusion, start of collisions
+ CALL cons_stage_end (m1,rv(1),.true.,0.,icons_vapor)
+ CALL cons_stage_start (m1,rv(1),.true.)
 
 ! Auto-accretion considered only for rain
 if (jnmb(2) .ge. 1) then
@@ -455,6 +473,10 @@ qx_lhr = qx
 ! Make hydrometeor transfers due to collision-coalescence
  CALL colxfers (m1,k1,k2,scrmic1,scrmic2)
 
+! Audit test harness: end of collisions, start of melting and transfers
+ CALL cons_stage_end (m1,rv(1),.true.,0.,icons_coll)
+ CALL cons_stage_start (m1,rv(1),.true.)
+
 ! Pristine ice to snow transfer done after collision-coalescence to
 ! avoid any mass/number adjustments that impact cloud-ice number
 if (jnmb(4) .ge. 1) then
@@ -473,6 +495,10 @@ enddo
 
 ! Add call to update LHR theta after collisions and melting
  CALL calc_lhr_collmelt (m1)
+
+! Audit test harness: end of melting, start of cloud nucleation
+ CALL cons_stage_end (m1,rv(1),.true.,0.,icons_melt)
+ CALL cons_stage_start (m1,rv(1),.true.)
 
 ! Save rx and qx before cloud nucleation...
 rx_lhr = rx
@@ -503,6 +529,10 @@ if (jnmb(8) .ge. 3) CALL enemb (m1,k1,k2,8,dn0(1))
 
 ! Add call to update LHR theta after cloud nucleation...
  CALL calc_lhr_cldnuc (k1,k2)
+
+! Audit test harness: end of cloud nucleation, start of ice nucleation
+ CALL cons_stage_end (m1,rv(1),.true.,0.,icons_cldnuc)
+ CALL cons_stage_start (m1,rv(1),.true.)
 
 ! Save rx and qx before ice nucleation.
 rx_lhr = rx
@@ -547,6 +577,9 @@ if (jnmb(8) .ge. 3) CALL enemb (m1,k1,k2,8,dn0(1))
 ! Update latent heating budgets after ice nucleation
  CALL calc_lhr_icenuc (k1,k2)
 
+! Audit test harness: end of the ice-nucleation stage
+ CALL cons_stage_end (m1,rv(1),.true.,0.,icons_icenuc)
+
 ! Zero out precip arrays that feed into land surface and soil
 pcpg  = 0.
 qpcpg = 0.
@@ -561,6 +594,9 @@ enddo
 do lhcat = 1,nhcat
    ch1(lhcat) = dtlt * cfvt(lhcat) / rtgt
 enddo
+
+! Audit test harness: start of sedimentation, measured with total water
+ CALL cons_stage_start (m1,rtp(1),.false.)
 
 ! Hydrometeor Sedimentation
 do lcat = 1,8
@@ -579,6 +615,10 @@ do lcat = 1,8
          ,pcpfillc,pcpfillr,sfcpcp,allpcp,rtgt)
    endif
 enddo
+
+! Audit test harness: end of sedimentation; surface precipitation pcpg
+! (kg/m2) left the column
+ CALL cons_stage_end (m1,rtp(1),.false.,pcpg,icons_sedim)
 
 ! Update theta-il after microphysics is run
 do k = 2,m1
