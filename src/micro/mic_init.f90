@@ -629,15 +629,23 @@ do j = 1,n3
    ii = i+mi0(ngrid)
    jj = j+mj0(ngrid)
 
-   !Set up Vertical profile, Exponential decrease that scales with pressure
+   ! AUDIT TEST HARNESS: three passive tracers with sharp steps, so that
+   ! advection overshoots are measurable. Each tracer is 0 or 1 at t=0,
+   ! and pure advection can never leave that range.
+   ! Tracer 1: boundary-layer air, 1 below 1500 m
    if(nsc==1) then
-    if(k<=2) tracerp(k,i,j)=ccn1_maxt
-    if(k>2)  tracerp(k,i,j)=ccn1_maxt*exp(-zt(k)/7000.)
+    tracerp(k,i,j) = 0.
+    if(zt(k) < 1500.) tracerp(k,i,j) = 1.
    endif
-   !Set up Field of CCN mass mixing ratio (kg/kg)
+   ! Tracer 2: a mid-level layer, 1 from 3000 to 4000 m
    if(nsc==2) then
-    tracerp(k,i,j) = ((aero_medrad(1)*aero_rg2rm(1))**3.) &
-                *tracer_g(1,ifm)%tracerp(k,i,j)/(0.23873/aero_rhosol(1))
+    tracerp(k,i,j) = 0.
+    if(zt(k) >= 3000. .and. zt(k) < 4000.) tracerp(k,i,j) = 1.
+   endif
+   ! Tracer 3: upper-level air, 1 above 6000 m
+   if(nsc==3) then
+    tracerp(k,i,j) = 0.
+    if(zt(k) >= 6000.) tracerp(k,i,j) = 1.
    endif
 
   enddo
