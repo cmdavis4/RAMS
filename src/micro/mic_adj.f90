@@ -29,10 +29,14 @@ use mem_micro
 use micphys
 use node_mod, only:mi0,mj0,my_rams_num
 use mem_grid, only:ibnd,jbnd,nnxp,nnyp
+use mem_grid, only:grid_g,zm
+use mem_basic, only:basic_g
 
 implicit none
 
 integer :: m1,m2,m3,toomany,i,j,k,lcat,ngr
+!Audit test harness: column totals after the adjustment
+real(kind=8) :: cons_w_after,cons_n_after
 real :: frac,cnmhx_num,zerocheck,rxloss
 real, dimension(m1,m2,m3) :: rtp
 real, dimension(m1) :: rtemp
@@ -81,6 +85,10 @@ do j = 1,m3
    if (jnmb(6) >= 5) CALL ae1kmic (1,m1,cx(1,6),micro%cgp(1,i,j))
    if (jnmb(7) >= 5) CALL ae1kmic (1,m1,cx(1,7),micro%chp(1,i,j))
    if (jnmb(8) >= 5) CALL ae1kmic (1,m1,cx(1,8),micro%cdp(1,i,j))
+
+   !Audit test harness: column total water and number before the adjustment
+   CALL cons_column_weights (m1,basic_g(ngr)%dn0(1,i,j),grid_g(ngr)%rtgt(i,j),zm)
+   CALL cons_column_totals (m1,rtp(1,i,j),.false.,cons_w0,cons_n0)
 
    !Copy global variable 3D precip rates to temporary variables
    if (jnmb(2) > 0) CALL ae1kmic (1,m1,pcpvx(1,2),micro%pcpvr(1,i,j))
@@ -278,6 +286,11 @@ do j = 1,m3
    if(jnmb(6) >= 5) CALL ae1kmic (1,m1,micro%cgp(1,i,j),cx(1,6))
    if(jnmb(7) >= 5) CALL ae1kmic (1,m1,micro%chp(1,i,j),cx(1,7))
    if(jnmb(8) >= 5) CALL ae1kmic (1,m1,micro%cdp(1,i,j),cx(1,8))
+
+   !Audit test harness: add the adjustment's changes to the diagnostics
+   CALL cons_column_totals (m1,rtp(1,i,j),.false.,cons_w_after,cons_n_after)
+   micro%consw_negadj(i,j) = micro%consw_negadj(i,j) + real(cons_w_after - cons_w0)
+   micro%consn_negadj(i,j) = micro%consn_negadj(i,j) + real(cons_n_after - cons_n0)
 
    !Copy 3D precip rates back to global variables
    if(jnmb(2) > 0) CALL ae1kmic (1,m1,micro%pcpvr(1,i,j),pcpvx(1,2))

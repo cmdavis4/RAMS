@@ -363,4 +363,18 @@ data bdiam /   15E-6,     25E-6,    71E-6,    &
 ! 16 large cloud droplets
 !---------------------------------------------------------------
 
+!Audit test harness: column conservation diagnostics (see cons_column_totals
+!in mic_misc.f90). Number of microphysics stages and their indices.
+integer, parameter :: ncons = 8
+integer, parameter :: icons_mean=1,icons_vapor=2,icons_coll=3,icons_melt=4 &
+   ,icons_cldnuc=5,icons_icenuc=6,icons_sedim=7,icons_negadj=8
+!Change of column water (kg/m2) and hydrometeor number (#/m2) in each stage
+!for the present column; double precision because they are small
+!differences of large column totals
+real(kind=8), dimension(ncons) :: cons_dw,cons_dn
+!Column totals at the start of the present stage
+real(kind=8) :: cons_w0,cons_n0
+!Air mass per unit area of each level (kg/m2)
+real, dimension(nzpmax) :: cons_colwt
+
 END MODULE micphys
