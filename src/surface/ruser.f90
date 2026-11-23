@@ -37,6 +37,14 @@ real, dimension(n2,n3) :: topt,topzo
 !  this routine is called for each grid separately, so attention to the
 !  current value of ngrid in this routine may be required by the user.
 
+! AUDIT TEST HARNESS: flat terrain raised to 3000 m everywhere, so that the
+! terrain factor rtgt is the same constant (1 - 3000/ztop) in every column
+do j=1,n3
+   do i=1,n2
+      topt(i,j) = 3000.
+   enddo
+enddo
+
 flag_on=0
 if(flag_on==1)then
 
