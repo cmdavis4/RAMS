@@ -601,7 +601,7 @@ do lcat = 1,8
          ,k1(lcat),k2(lcat)  &
          ,rtp(1),thp(1),theta(1),dn0(1),dpcp0(lcat)  &
          ,pcpg,qpcpg,dpcpg,dtlti,scrmic1,scrmic2,scrmic3  &
-         ,pcpfillc,pcpfillr,sfcpcp,allpcp)
+         ,pcpfillc,pcpfillr,sfcpcp,allpcp,rtgt)
      if(isedim==1) &
       CALL sedim_trubin (m1,lcat,ngr  &
          ,k1(lcat),k2(lcat)  &
