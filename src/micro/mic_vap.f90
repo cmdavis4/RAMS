@@ -127,10 +127,12 @@ do k = k1,k2
 
 !zero for rain,graupel,hail
    sd(k,lcat) = sh(k,lcat) * rx(k,lcat)
-   se(k,lcat) = su(k,lcat) * sa(k,if6) + sb(k,lcat) * thrmcon(k)
-   sf(k,lcat) = su(k,lcat) * sl(if1) - sb(k,lcat) * sa(k,2)
+   !Heat-conduction terms are per kg of air, like the vapor terms, so they
+   !carry dn0i on top of the per-m3 prefactor sb
+   se(k,lcat) = su(k,lcat) * sa(k,if6) + sb(k,lcat) * dn0i(k) * thrmcon(k)
+   sf(k,lcat) = su(k,lcat) * sl(if1) - sb(k,lcat) * dn0i(k) * sa(k,2)
 !q term used for rain,graupel,hail
-   sg(k,lcat) = su(k,lcat) * sa(k,if8) + sb(k,lcat) * sa(k,3)  &
+   sg(k,lcat) = su(k,lcat) * sa(k,if8) + sb(k,lcat) * dn0i(k) * sa(k,3)  &
               + sj(lcat) * qr(k,lcat)
 !reduces to 1/se if not rain,graupel,hail
    scdei = 1. / (sc(if1) * sd(k,lcat) + se(k,lcat))
