@@ -1002,7 +1002,7 @@ do k = 2,m1-1
        !Determine freezing number and mixing ratio
        embtemp = max(emb0(lcat),min(emb1(lcat),rx(k,lcat)  & !mean mass
             / max(1.0e-6,cx(k,lcat))))
-       frzc = min(cx(k,lcat),ifntemp)
+       frzc = min(cx(k,lcat),immerhx(k,lcat),ifntemp)
        frzr = min(rx(k,lcat),frzc * embtemp)
 
        !Aerosol and solubility tracking
