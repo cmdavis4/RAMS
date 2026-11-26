@@ -1026,9 +1026,9 @@ do k = 2,m1-1
          !Add new immersion freezing dust mass to dust as IN tracking
          dinhx(k,3)    = dinhx(k,3)    + dcnmass
          !Xfer dust mass from liquid hydromet to ice if present
+         !dcnmass already includes this IN dust, so it only leaves the drops
          dinmass  = dinhx(k,lcat) * rxferratio
          dinhx(k,lcat) = dinhx(k,lcat) - dinmass
-         dinhx(k,3)    = dinhx(k,3)    + dinmass
         endif
        endif
 
