@@ -570,6 +570,7 @@ real :: dn1,fraccld,ridnc,dtlt,ssi0,wdnc2,tc,ritc,wtc2  &
        ,vapnuc,vapnucr,availvap,cont_nuc,homo_nuc,nucfrac,pcthaze,excessrv
 
 real :: concen_tab,embtemp,frzc,frzr,tot_in,ifntemp,immerin,immersed
+real :: immersed_start,ifnnuc_start
 
 real, dimension(m1) :: rv,dn0
 
@@ -967,6 +968,10 @@ do k = 2,m1-1
    immerin = 0.0
    if(iifn==3 .and. iccnlev>=1 .and. jnmb(1)>=5) then
 
+    !Immersed nuclei and nucleated count before any category freezes, to share
+    !the DeMott count among cloud, rain and drizzle by their immersed nuclei
+    immersed_start = immerhx(k,1) + immerhx(k,8) + immerhx(k,2)
+    ifnnuc_start = ifnnucx(k)
     do lcat=1,ncat
      if(lcat==1.or.lcat==8.or.(lcat==2.and.frzrain_cat>0)) then
 
@@ -1013,7 +1018,7 @@ do k = 2,m1-1
 
        !Limit activation to only the number greater than that already
        !activated for the given grid cell parcel.
-       ifntemp = ifntemp - ifnnucx(k)
+       ifntemp = (ifntemp - ifnnuc_start) * immerhx(k,lcat) / max(1.0e-20,immersed_start)
        if(ifntemp < 0.0) ifntemp = 0.0
 
        !Determine freezing number and mixing ratio
