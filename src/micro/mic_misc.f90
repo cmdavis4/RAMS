@@ -735,7 +735,8 @@ enddo
 
 do k = k1(11),k2(11)
    vapdif(k)     = 2.14 * (tair(k) / 273.15) ** 1.94 / press(k)
-   rdynvsci(k) = sqrt(1. / dynvisc(k))
+   !Reynolds number V*D*rho/mu, with the fall speed V scaled by sqrt(1/rho)
+   rdynvsci(k) = sqrt(sqrt(dn0(k)) / dynvisc(k))
    denfac(k) = sqrt(dn0i(k))
 
    colfacr(k) = colf * denfac(k) * dn0(k)
