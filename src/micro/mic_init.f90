@@ -874,7 +874,7 @@ do lhcat = 1,nhcat
    frefac1(lhcat) = shape(lhcat) * exp(glg1 - glg)  &
       * (cfmasi * exp(glg - glgm)) ** pwmasi(lhcat)
 
-   frefac2(lhcat) = shape(lhcat) * 0.229 * sqrt(cfvt(lcat))  &
+   frefac2(lhcat) = shape(lhcat) * 0.229 * sqrt(cfvt(lhcat))  &
       * (cfmasi * exp(glg - glgm)) ** (pwmasi(lhcat) * c1)  &
       * exp(glgc - glg)
 
