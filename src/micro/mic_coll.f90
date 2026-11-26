@@ -1269,7 +1269,7 @@ do k = k1,k2
       if((my.ge.4).and.(my.le.6))then
 
        dmeanr=(emb(k,mx)/cfmas(mx))**(1./pwmas(mx)) !rain mean mass D [m]
-       dmeany=(emb(k,my)/cfmas(my))**(1./pwmas(my)) !snow/aggr/grpl mean mass D
+       dmeany=(emb(k,my)/cfmas(jhcaty))**(1./pwmas(jhcaty)) !snow/aggr/grpl mean mass D
        dmzz=max(dmeanr,dmeany)        !mean mass diam of coalesc particles [m]
        dens=deng                      !default ice cat rho is that for grpl
 
@@ -1281,9 +1281,9 @@ do k = k1,k2
          goto 33
         !compute densities of mean mass diams of s,a to determine dest cat
         else
-         pwcoef=pwmas(my)-3.
+         pwcoef=pwmas(jhcaty)-3.
          !snow/aggr density of mean mass diam [kg/m^3]
-         dens=(6./3.14159)*cfmas(my)*(dmeany**pwcoef) 
+         dens=(6./3.14159)*cfmas(jhcaty)*(dmeany**pwcoef) 
          densg=0.5*(dens+deng)
         endif
        endif
@@ -1317,7 +1317,7 @@ do k = k1,k2
       elseif(my.eq.3)then !Use Ferrier 1994 formulation for r-p collisions
                           !to limit mass and # of new hailstones (frozen drops)
        dmeanr=(emb(k,mx)/cfmas(mx))**(1./3.) !mean mass diam of rain [m]
-       dmeany=(emb(k,my)/cfmas(my))**(1./pwmas(my)) !pris ice mean mass diam [m]
+       dmeany=(emb(k,my)/cfmas(jhcaty))**(1./pwmas(jhcaty)) !pris ice mean mass diam [m]
        denz=denh    !coalesced particles have density of hail
        dmzz=dmeanr  !coalesced particles have mean mass diam of rain
 
