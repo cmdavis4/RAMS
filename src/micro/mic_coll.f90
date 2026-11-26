@@ -563,9 +563,10 @@ endif
  if(lcat.ne.ccat) &
    qrxfer(k,lcat,ccat) = qrxfer(k,lcat,ccat) + qx(k,lcat) * ytoz
 
- enxfer(k,jcat,jcat) = enxfer(k,jcat,jcat) + min(uncld,cx(k,jcat))
+ !uncld is #/m^3, so convert it to #/kg with dn0i before comparing with cx
+ enxfer(k,jcat,jcat) = enxfer(k,jcat,jcat) + min(uncld*dn0i(k),cx(k,jcat))
  if(lcat.ne.ccat) enxfer(k,lcat,ccat) = enxfer(k,lcat,ccat) &
-   + ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
+   + ytoz * min(uncld*dn0i(k),cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
 
 endif !if cloud mean mass is greater than min threshold
 endif !if cloud mixing ratio greater than min threshold
