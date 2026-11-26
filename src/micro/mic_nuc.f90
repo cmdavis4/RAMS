@@ -64,10 +64,15 @@ elseif (jnmb(1) >= 5) then
   total_in(k) = 0.0
 
   excessrv = rv(k) - 1.0001 * rvlsair(k)
+
+  !Immersion freezing uses the interstitial ice nuclei at every level below 0 C
+  if(iifn==3 .and. excessrv <= 0. .and. tairc(k) < 0.) &
+     CALL prenuc_ifn (m1,k,dn0,rv,.true.)
+
   if (excessrv > 0.) then
 
-   !Set aside ice nuclei for DeMott scheme and recomute aerosol stats 
-   if(iifn==3) CALL prenuc_ifn (m1,k,dn0,rv)
+   !Set aside ice nuclei for DeMott scheme and recomute aerosol stats
+   if(iifn==3) CALL prenuc_ifn (m1,k,dn0,rv,.false.)
 
 !**********LOOP OVER 2 CCN MODES, 2 DUST MODES, 3 SALT MODES ***************
    !Use the acat loop for turning on aerosol nucleation

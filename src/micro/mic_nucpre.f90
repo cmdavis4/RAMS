@@ -56,7 +56,7 @@ return
 END SUBROUTINE prenuc_ccn
 
 !##############################################################################
-Subroutine prenuc_ifn (m1,k,dn0,rv)
+Subroutine prenuc_ifn (m1,k,dn0,rv,count_only)
 
 use micphys
 use mem_grid
@@ -64,6 +64,7 @@ use mem_grid
 implicit none
 
 integer :: m1,k,in_thresh
+logical :: count_only
 real :: tot_in,ifnfrac
 real :: vapnuc,vapnucr,availvap,immersed
 real, dimension(m1) :: dn0,rv
@@ -176,6 +177,9 @@ real, dimension(m1) :: dn0,rv
    endif !if aerosol species turned on
 
  enddo !acat do loop
+
+ !Only the interstitial ice-nuclei count total_in is wanted
+ if(count_only) return
 
  !DeMott IN activation based on total number of all aerosol
  !greater than 0.5 micron diameter.
