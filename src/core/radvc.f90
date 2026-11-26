@@ -484,10 +484,11 @@ scrf1rho = scrf1*dn
 do j=ja,jz
    do i=ia,iz
       do k=2,m1-1
-         s_max(k,i,j) = max(0.,maxval(scr1rho(k-1:k+1,i,j)), &
-                            maxval(scrf1rho(k-1:k+1,i,j)))/dn(k,i,j)
-         s_min(k,i,j) = max(0.,min(minval(scr1rho(k-1:k+1,i,j)), &
-                            minval(scrf1rho(k-1:k+1,i,j))))/dn(k,i,j)
+         !Bounds are extrema of the advected mixing ratio s itself
+         s_max(k,i,j) = max(0.,maxval(scr1(k-1:k+1,i,j)), &
+                            maxval(scrf1(k-1:k+1,i,j)))
+         s_min(k,i,j) = max(0.,min(minval(scr1(k-1:k+1,i,j)), &
+                            minval(scrf1(k-1:k+1,i,j))))
          !s_max(k,i,j) = max(0.,maxval(scr1rho(k-1:k+1,i,j)), &
          !                   scrf1rho(k,i,j))/dn(k,i,j)
          !s_min(k,i,j) = max(0.,min(minval(scr1rho(k-1:k+1,i,j)), &
