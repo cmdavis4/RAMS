@@ -714,6 +714,9 @@ integer :: i,k,idcc,id1cd,id2cd,idccr,irrcr,idrcr,lcat,cld,maxcld
 real :: r1,r2,r3,ri,en1,en2,en3,enice,en1i,en1i2,d1,d2,d3,di &
        ,sum1,sum10,sun1,sun10,sum2,sum20,sun2,sun20,sum3,sum30,sun3,sun30
 real :: collectormass
+real :: dn2fold
+real, external :: gammln
+real, external :: gammp
 
 real, dimension(ibins+1) :: x,diam,xcs,diamcs,xca,diamca,xcg,diamcg,xch,diamch
 real, dimension(ibins+1,4) :: xi,diami
@@ -1065,9 +1068,19 @@ do idccr = 1,ndccr
         ,collectormass,sun1)
       endif
       if(cld==2) then
+       !Split at icutoff, the last water bin of the kernel akbarxci
        CALL initg1mode (r2,ri,en2,enice,gnu(8),gnu(lcat) &
         ,diami(1,lcat-3),amk0,ank0,ank2,amk2 &
-        ,ank3,amk3,ithresh1,ibins,lcat)
+        ,ank3,amk3,icutoff,ibins,lcat)
+       !Fold drizzle beyond bin icutoff into bin icutoff
+       dn2fold = (6.*r2/(3.141592654*en2))**(1./3.) &
+               * (exp(gammln(gnu(8))-gammln(gnu(8)+3.)))**(1./3.)
+       ank2(icutoff) = ank2(icutoff) + en2 &
+          * (gammp(gnu(8),diami(ibins+1,lcat-3)/dn2fold) &
+           - gammp(gnu(8),diami(icutoff+1,lcat-3)/dn2fold))
+       amk2(icutoff) = amk2(icutoff) + r2 &
+          * (gammp(gnu(8)+3.,diami(ibins+1,lcat-3)/dn2fold) &
+           - gammp(gnu(8)+3.,diami(icutoff+1,lcat-3)/dn2fold))
        CALL sxyice (amk2,ank2,amk3,ank3,akbarxci(1,1,lcat-3) &
         ,sum1,collectormass,sun1)
       endif
