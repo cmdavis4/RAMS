@@ -269,11 +269,12 @@ endif
 !****************** FOR CLOUD1 - CLOUD2 - RAIN TRANSFERS *********************
 if(jnmb(8) .eq. 0) then
    um12 = min(rx(k,1),(um1cc + um1cr) * dn0i(k))
-   un1 = min(cx(k,1)*dn0(k),(un1cc + un1cr))
+   !Number amounts are #/m^3, so convert them to #/kg with dn0i like mass
+   un1 = min(cx(k,1),(un1cc + un1cr) * dn0i(k))
    rxfer(k,1,2)  =  rxfer(k,1,2) + um12
    qrxfer(k,1,2) = qrxfer(k,1,2) + um12 * qx(k,1)
-   enxfer(k,1,1) = enxfer(k,1,1) + un1 - un2cc
-   enxfer(k,1,2) = enxfer(k,1,2) + un2cc
+   enxfer(k,1,1) = enxfer(k,1,1) + un1 - un2cc * dn0i(k)
+   enxfer(k,1,2) = enxfer(k,1,2) + un2cc * dn0i(k)
 
    if(imbudget>=1) xcld2raint_tmp(k) = um12 * budget_scalet
 endif
@@ -297,8 +298,9 @@ if(jnmb(8) .ne. 0) then
      um18 = min(rx(k,1),(um1cc) * dn0i(k))
    endif
 
-    un1 = min(cx(k,1)*dn0(k),(un1cc + un1cd + un1cr))
-    un8 = min(cx(k,8)*dn0(k),(un2dd + un2cd + un2cr))
+    !Number amounts are #/m^3, so convert them to #/kg with dn0i like mass
+    un1 = min(cx(k,1),(un1cc + un1cd + un1cr) * dn0i(k))
+    un8 = min(cx(k,8),(un2dd + un2cd + un2cr) * dn0i(k))
 
     rxfer(k,1,2) =  rxfer(k,1,2) + um12
     rxfer(k,8,2) =  rxfer(k,8,2) + um82
@@ -306,10 +308,10 @@ if(jnmb(8) .ne. 0) then
    qrxfer(k,1,2) = qrxfer(k,1,2) + um12 * qx(k,1)
    qrxfer(k,8,2) = qrxfer(k,8,2) + um82 * qx(k,8)
    qrxfer(k,1,8) = qrxfer(k,1,8) + um18 * qx(k,1)
-   enxfer(k,1,1) = enxfer(k,1,1) + un1 - un2cc
-   enxfer(k,1,8) = enxfer(k,1,8) + un2cc
-   enxfer(k,8,8) = enxfer(k,8,8) + un8 - un3dd - un2cd
-   enxfer(k,8,2) = enxfer(k,8,2) + un3dd + un2cd
+   enxfer(k,1,1) = enxfer(k,1,1) + un1 - un2cc * dn0i(k)
+   enxfer(k,1,8) = enxfer(k,1,8) + un2cc * dn0i(k)
+   enxfer(k,8,8) = enxfer(k,8,8) + un8 - (un3dd + un2cd) * dn0i(k)
+   enxfer(k,8,2) = enxfer(k,8,2) + (un3dd + un2cd) * dn0i(k)
 
    if(imbudget>=1)then
      xcld2raint_tmp(k) = um12 * budget_scalet
