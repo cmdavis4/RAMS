@@ -1671,9 +1671,11 @@ do lcat = 1,8
          endif
       enddo
 
-      !Remove an exhausted origin category once all its transfers are done
+      !Remove an exhausted origin category once all its transfers are done.
+      !A category that keeps mass after losing all its particles keeps that
+      !mass, with the fewest particles its mean-mass range allows
       do k = kd1,kd2
-         if(rx(k,lcat)<=0.0 .or. cx(k,lcat)<=0.0) then
+         if(rx(k,lcat)<=0.0) then
            !Audit test harness: mass and number that this zeroing deletes
            cons_dw(icons_collzero) = cons_dw(icons_collzero) + dble(max(0.,rx(k,lcat)))*dble(cons_colwt(k))
            cons_dn(icons_collzero) = cons_dn(icons_collzero) + dble(max(0.,cx(k,lcat)))*dble(cons_colwt(k))
@@ -1681,6 +1683,8 @@ do lcat = 1,8
            cx(k,lcat)=0.0
            qx(k,lcat)=0.0
            qr(k,lcat)=0.0
+         elseif(cx(k,lcat)<=0.0) then
+           cx(k,lcat)=rx(k,lcat)/emb1(lcat)
          endif
       enddo
 
