@@ -688,7 +688,7 @@ dxy = (vx / cvy) ** (1. / pvy) / dny
 ynup = ynu + pvy
 
 if (rdx .lt. 38.) then
-   xj_col = exp(-rdx-gammln(xnu)-gammln(ynu))*rdx**(xnu-1.)*dnxi*(  &
+   xj_col = exp(-rdx-gammln(xnu))*rdx**(xnu-1.)*dnxi*(  &
        vx*(dx*dx*(gammp(ynu,dxy)-gammq(ynu,dxy))  &
          +2.*dx*dny*gyn1*(gammp(ynu+1.,dxy)-gammq(ynu+1.,dxy))  &
          +dny*dny*gyn2*(gammp(ynu+2.,dxy)-gammq(ynu+2.,dxy)))  &
