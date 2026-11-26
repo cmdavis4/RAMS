@@ -955,7 +955,7 @@ elseif (lcat == 4 .or. lcat == 5) then
 
          !Aerosol and solubility tracking
          if(iccnlev>=2) then
-            rxferratio = min(1.0, rmelt+ricetor6 / rx(k,lcat))
+            rxferratio = min(1.0, (rmelt+ricetor6) / rx(k,lcat))
             ccnmass = cnmhx(k,lcat) * rxferratio
             cnmhx(k,lcat) = cnmhx(k,lcat) - ccnmass
             cnmhx(k,6)    = cnmhx(k,6) + ccnmass
