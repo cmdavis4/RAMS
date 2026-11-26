@@ -361,11 +361,6 @@ do icv = 1,8
    endif
 enddo
 
-! Pristine ice to snow transfer
-if (jnmb(4) .ge. 1) then
-   CALL psxfer (k1(3),k2(3),k1(4),k2(4),i,j)
-endif
-
 ! Update temperature and moisture following vapor growth
  CALL newtemp (m1,k1(11),k2(11),rv(1),theta(1))
 
