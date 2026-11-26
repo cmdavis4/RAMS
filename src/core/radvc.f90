@@ -464,8 +464,11 @@ enddo
 do j = ja,jz
    do i = ia,iz
       do k = 2,m1-1
+            !The low-order solution includes the divergence term of the advective
+            !form, so the limiter bounds the value that the final update keeps
             scrf1(k,i,j) = scr1(k,i,j)  &
-            + vt3dk(k,i,j) * (F1(k-1,i,j) - F1(k,i,j)) 
+            + vt3dk(k,i,j) * (F1(k-1,i,j) - F1(k,i,j)  &
+            + scp(k,i,j) * (vt3dc(k,i,j) - vt3dc(k-1,i,j))) 
 
           !Additional optional correction - Zalesk (1979) calls it "cosmetic." Durran (1999)
           !argues it could be more important.
@@ -529,8 +532,8 @@ enddo
 do j=ja,jz
    do i=ia,iz
       do k=2,m1-1
-         scr1(k,i,j) = scrf1(k,i,j) + vt3dk(k,i,j) * (Fcorz(k-1,i,j) - Fcorz(k,i,j) &
-            + scp(k,i,j) * (vt3dc(k,i,j) - vt3dc(k-1,i,j)))
+         !The divergence term is already in the low-order solution scrf1
+         scr1(k,i,j) = scrf1(k,i,j) + vt3dk(k,i,j) * (Fcorz(k-1,i,j) - Fcorz(k,i,j))
       enddo
    enddo
 enddo
