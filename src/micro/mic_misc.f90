@@ -1413,7 +1413,9 @@ do k = k1,k2
          immerold = immerhx(k,lcat) * dn0(k) !Convert #/kg to #/m3
 
       !Determine which Vt power law band to use for IPLAWS=2
-      dmb=(emb(k,lcat)/cfmas(lhcat))**pwmasi(lhcat)
+      !The mode of the mass distribution is Dn*(nu+beta-1), with Dn the
+      !characteristic diameter (dnfac*emb**pwmasi), not the mean-mass diameter
+      dmb=dnfac(lhcat)*emb(k,lcat)**pwmasi(lhcat)
       dmode=dmb*(pwmas(lhcat)+gnu(lcat)-1.)
       iband=0
       if(dmode < bdiam(1,lhcat)) then
