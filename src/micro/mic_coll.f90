@@ -1478,7 +1478,7 @@ implicit none
 integer :: m1,k,lcat,kd1,kd2,jcat
 integer, dimension(11) :: k1,k2
 real, dimension(m1) :: rloss,enloss
-real :: cldnumratio
+real :: cldnumratio,clipratio
 
 ! Make sure all rxfer values are nonnegative
 
@@ -1504,7 +1504,7 @@ do lcat = 1,8
                enddo
             endif
             do k = kd1,kd2
-               enloss(k) = enloss(k) + enxfer(k,lcat,jcat)
+               enloss(k) = enloss(k) + max(0.,enxfer(k,lcat,jcat))
             enddo
          endif
       enddo
@@ -1624,9 +1624,13 @@ do lcat = 1,8
          if (jnmb(jcat) .ge. 1 .and. lcat .ne. jcat) then
             do k = kd1,kd2
 
-               !Double check prevent transfer of more rx than exists
+               !Double check prevent transfer of more rx than exists;
+               !energy and number are clipped by the same fraction
                if(rxfer(k,lcat,jcat)>rx(k,lcat)) then
+                 clipratio = rx(k,lcat)/rxfer(k,lcat,jcat)
                  rxfer(k,lcat,jcat)=rx(k,lcat)
+                 qrxfer(k,lcat,jcat)=qrxfer(k,lcat,jcat)*clipratio
+                 enxfer(k,lcat,jcat)=enxfer(k,lcat,jcat)*clipratio
                endif
 
                !Aerosol and solubility tracking
@@ -1669,17 +1673,21 @@ do lcat = 1,8
                qr(k,jcat) = qr(k,jcat) + qrxfer(k,lcat,jcat)
                cx(k,lcat) = cx(k,lcat) - enxfer(k,lcat,jcat)
                cx(k,jcat) = cx(k,jcat) + enxfer(k,lcat,jcat)
-               if(rx(k,lcat)<=0.0 .or. cx(k,lcat)<=0.0) then
-                 !Audit test harness: mass and number that this zeroing deletes
-                 cons_dw(icons_collzero) = cons_dw(icons_collzero) + dble(max(0.,rx(k,lcat)))*dble(cons_colwt(k))
-                 cons_dn(icons_collzero) = cons_dn(icons_collzero) + dble(max(0.,cx(k,lcat)))*dble(cons_colwt(k))
-                 rx(k,lcat)=0.0
-                 cx(k,lcat)=0.0
-                 qx(k,lcat)=0.0
-                 qr(k,lcat)=0.0
-               endif
 
             enddo
+         endif
+      enddo
+
+      !Remove an exhausted origin category once all its transfers are done
+      do k = kd1,kd2
+         if(rx(k,lcat)<=0.0 .or. cx(k,lcat)<=0.0) then
+           !Audit test harness: mass and number that this zeroing deletes
+           cons_dw(icons_collzero) = cons_dw(icons_collzero) + dble(max(0.,rx(k,lcat)))*dble(cons_colwt(k))
+           cons_dn(icons_collzero) = cons_dn(icons_collzero) + dble(max(0.,cx(k,lcat)))*dble(cons_colwt(k))
+           rx(k,lcat)=0.0
+           cx(k,lcat)=0.0
+           qx(k,lcat)=0.0
+           qr(k,lcat)=0.0
          endif
       enddo
 
