@@ -1164,7 +1164,7 @@ END SUBROUTINE x02
 Subroutine sedim (m1,lcat,ngr,k1,k2  &
    ,rtp,thp,theta,dn0,alphasfc  &
    ,pcpg,qpcpg,dpcpg,dtlti,cnew,rnew,qrnew  &
-   ,pcpfillc,pcpfillr,sfcpcp,allpcp)
+   ,pcpfillc,pcpfillr,sfcpcp,allpcp,rtgt)
 
 use rconstants
 use micphys
@@ -1174,7 +1174,7 @@ implicit none
 integer :: m1,lcat,ngr,k1,k2,k,lhcat,iemb,kkf,kk
 real :: colddn0,rolddn0,qrolddn0,dispemb,riemb,psfc,qpcpg,pcpg &
    ,dpcpg,dtlti,qnew,alphasfc,psfcdust,cnmold,snmold,dnmold,dinold,immerold &
-   ,pctemp,prtemp,psfctemp,psfcaero
+   ,pctemp,prtemp,psfctemp,psfcaero,rtgt
 real, dimension(m1) :: rtp,thp,theta,dn0,cnew,rnew,qrnew &
                       ,cnmnew,snmnew,immernew,dnmnew,dinnew
 real, dimension(m1,maxkfall,nembfall,nhcat,ndensrtgt,nband) :: pcpfillc,pcpfillr
@@ -1240,7 +1240,8 @@ do k = k1,k2
       iemb = min(nint(riemb),nembfall)
 
       if (k <= maxkfall) then
-         psfctemp = sfcpcp(k,iemb,lhcat,1,1)
+         !Physical slab depth is rtgt times the table's computational depth
+         psfctemp = sfcpcp(k,iemb,lhcat,1,1) * rtgt
          psfc = rolddn0 * psfctemp
          !Aerosol and solubility tracking
          if(iccnlev>=2)	psfcaero = cnmold * psfctemp
@@ -1278,7 +1279,7 @@ do k = k1,k2
       endif
 
       !Precip rate at all levels (mm/s)
-      pcpvx(k,lcat)= rolddn0 * allpcp(k,iemb,lhcat,1,1) * dtlti
+      pcpvx(k,lcat)= rolddn0 * allpcp(k,iemb,lhcat,1,1) * dtlti * rtgt
 
    endif
 enddo
@@ -1504,10 +1505,11 @@ do k = k1,k2
                        + embwt2 * sfcpcp(k,iemb1+1,lhcat,idensrtgt+1,iband))   &
                + bwt2 * (embwt1 * sfcpcp(k,iemb1  ,lhcat,idensrtgt+1,iband+1)  &
                        + embwt2 * sfcpcp(k,iemb1+1,lhcat,idensrtgt+1,iband+1)) )
-         psfc = rolddn0 * (psfctemp1 + psfctemp2)
+         !Physical slab depth is rtgt times the table's computational depth
+         psfc = rolddn0 * (psfctemp1 + psfctemp2) * rtgt
          !Aerosol accumulation
-         if(iccnlev>=2) psfcaero = cnmold * (psfctemp1 + psfctemp2)
-         if(iccnlev>=2 .and. itrkdust==1) psfcdust = dnmold*(psfctemp1+psfctemp2)
+         if(iccnlev>=2) psfcaero = cnmold * (psfctemp1 + psfctemp2) * rtgt
+         if(iccnlev>=2 .and. itrkdust==1) psfcdust = dnmold*(psfctemp1+psfctemp2)*rtgt
       endif
 
       do kkf = 1,min(maxkfall,k-1)
@@ -1572,7 +1574,7 @@ do k = k1,k2
                 + embwt2 * allpcp(k,iemb1+1,lhcat,idensrtgt+1,iband))   &
         + bwt2 * (embwt1 * allpcp(k,iemb1  ,lhcat,idensrtgt+1,iband+1)  &
                 + embwt2 * allpcp(k,iemb1+1,lhcat,idensrtgt+1,iband+1)) )
-      pcpvx(k,lcat)= rolddn0 * dtlti * (pcpvxtemp1 + pcpvxtemp2)
+      pcpvx(k,lcat)= rolddn0 * dtlti * (pcpvxtemp1 + pcpvxtemp2) * rtgt
 
    endif
 enddo
