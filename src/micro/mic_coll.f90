@@ -1339,11 +1339,17 @@ do k = k1,k2
          colnumx=min(ansn,cx(k,2))
          coalnum=min(colnumx,colnumy)
         endif
-       !rain and/or pris ice mean mass diams too small to form hail
+       !rain and/or pris ice mean mass diams too small to form hail:
+       !no mass or number changes category
        else
         xtoz=0.
         rfinlz=0.
         rcoal=0.
+        rcx=0.
+        qrcx=0.
+        colnumx=0.
+        colnumy=0.
+        coalnum=0.
        endif !end of dmeanr >= 8.e-4 & dmeany >= 40e-6
 
       endif !end of my >= 4 and my < 7
