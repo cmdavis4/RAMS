@@ -492,7 +492,7 @@ do j=ja,jz
          !                   scrf1rho(k,i,j))/dn(k,i,j)
          !s_min(k,i,j) = max(0.,min(minval(scr1rho(k-1:k+1,i,j)), &
          !                   scrf1rho(k,i,j)))/dn(k,i,j)
-         pp = max(0.,Fcorz(k-1,i,j)) - min(0.,Fcorz(k,i,j)) * vt3dk(k,i,j) 
+         pp = (max(0.,Fcorz(k-1,i,j)) - min(0.,Fcorz(k,i,j))) * vt3dk(k,i,j)  
          qp = s_max(k,i,j) - scrf1(k,i,j)
          if (pp > 0. .and. qp > 0.) then
             rp(k,i,j) = min(1.,qp/pp)
@@ -500,7 +500,7 @@ do j=ja,jz
             rp(k,i,j) = 0.
          endif
 
-         pm = max(0.,Fcorz(k,i,j)) - min(0.,Fcorz(k-1,i,j)) * vt3dk(k,i,j) 
+         pm = (max(0.,Fcorz(k,i,j)) - min(0.,Fcorz(k-1,i,j))) * vt3dk(k,i,j)  
          qm = scrf1(k,i,j) - s_min(k,i,j)
          if (pm > 0. .and. qm > 0.) then
             rm(k,i,j) = min(1., qm/pm)
