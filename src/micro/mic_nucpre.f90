@@ -244,6 +244,10 @@ real, dimension(m1) :: dn0,rv
    ifnfrac = max(0.,min(1.,nifn(k)/tot_in))
  endif
 
+ !Deposition nucleation takes only the interstitial share of the DeMott
+ !number. The immersed share freezes drops in icenuc's immersion block.
+ if(nifn(k) > 0.0) nifn(k) = ifnfrac * total_in(k)
+
  !Compute fraction of each aerosol species to reserve for icenuc
  !Then recompute the remainder of the aerosols for cldnuc
  if(nifn(k) > 0.0)then
