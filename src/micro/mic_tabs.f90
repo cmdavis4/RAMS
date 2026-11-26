@@ -336,8 +336,8 @@ do lhcat = 1,nhcat
        fac2 = gammp(gnu(lcat),diam(ibin+1)/dn1)
        cbin(ibin) = fac2-fac1
        sumc = sumc + cbin(ibin)
-       fac1 = gammp(gnu(lcat)+3.,(diam(ibin)/dn1))
-       fac2 = gammp(gnu(lcat)+3.,(diam(ibin+1)/dn1))
+       fac1 = gammp(gnu(lcat)+pwmas(lhcat),(diam(ibin)/dn1))
+       fac2 = gammp(gnu(lcat)+pwmas(lhcat),(diam(ibin+1)/dn1))
        rbin(ibin) = fac2-fac1
        sumr = sumr + rbin(ibin)
       enddo
