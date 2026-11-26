@@ -1684,8 +1684,9 @@ do lcat = 1,8
             if(cx(k,lcat)<0.0) cx(k,lcat)=0.0
             !Adjust immersion freezing nuclei number
             if(iifn==3 .and. iccnlev>=1 .and. (lcat==1.or.lcat==8.or.lcat==2)) then
-              cldnumratio = min(1.0,max(0.0,cx(k,lcat)/max(1.0e-20,cxtemp)))
-              immerhx(k,lcat) = max(0.,immerhx(k,lcat)*cldnumratio)
+              !Coalescence keeps the immersed nuclei of the merged drops, so the
+              !count of drops that hold one falls only where it exceeds the drops left
+              immerhx(k,lcat) = max(0.,min(immerhx(k,lcat),cx(k,lcat)))
             endif
          enddo
       endif
