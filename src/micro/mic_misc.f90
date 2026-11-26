@@ -133,15 +133,15 @@ endif
 
 !Zero out IFN aerosol scratch arrays
 if (iifn==3) then
- do k = 1,m1  
+ do k = 1,m1
    nifn(k) = 0.
+   if(iccnlev>=1)then
+     ifnnucx(k) = 0.
+     do lcat = 1,ncat
+       immerhx(k,lcat) = 0.
+     enddo
+   endif
  enddo
- if(iccnlev>=1)then
-   ifnnucx(k) = 0.
-   do lcat = 1,ncat
-     immerhx(k,lcat) = 0.
-   enddo
- endif
 endif
 
 !Zero out top and bottom of hydrometeor layers
