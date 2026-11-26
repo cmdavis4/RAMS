@@ -799,7 +799,8 @@ if(rx(k,mx) .ge. rxmin) then
    + 2. * wct1(k,mx) * wct2(k,mx) * coltabc(ict1(k,mx),ict2(k,mx),ipc)  &
    + wct2(k,mx) ** 2               * coltabc(ict2(k,mx),ict2(k,mx),ipc)
 
-   colnum = colfacc(k) * eff(k,mc1) * cx(k,mx) ** 2 * 10. ** (-tabval)
+   !The table integrates over ordered pairs, so halve it for unordered pairs
+   colnum = 0.5 * colfacc(k) * eff(k,mc1) * cx(k,mx) ** 2 * 10. ** (-tabval)
    enxfer(k,mx,mx) = enxfer(k,mx,mx) + min(0.5 * cx(k,mx),colnum)
 
    ! Raindrop breakup number increase
