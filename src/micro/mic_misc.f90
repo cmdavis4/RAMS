@@ -594,6 +594,7 @@ if(mod(time+0.001,frq).lt.dtlt .or. time.lt.0.001)then
   micro%consn_negadj(i,j) = 0.
   micro%consw_collzero(i,j) = 0.
   micro%consn_collzero(i,j) = 0.
+  micro%consw_collround(i,j) = 0.
  if(imbudget>=1)then
   do k = 1,m1
    xlatheatvapt(k)     = 0.
@@ -1788,6 +1789,7 @@ micro%consn_icenuc(i,j) = micro%consn_icenuc(i,j) + real(cons_dn(icons_icenuc))
 micro%consn_sedim(i,j) = micro%consn_sedim(i,j) + real(cons_dn(icons_sedim))
 micro%consw_collzero(i,j) = micro%consw_collzero(i,j) + real(cons_dw(icons_collzero))
 micro%consn_collzero(i,j) = micro%consn_collzero(i,j) + real(cons_dn(icons_collzero))
+micro%consw_collround(i,j) = micro%consw_collround(i,j) + real(cons_dw(icons_collround))
 
 return
 END SUBROUTINE cons_copyback

@@ -1472,6 +1472,8 @@ integer :: m1,k,lcat,kd1,kd2,jcat
 integer, dimension(11) :: k1,k2
 real, dimension(m1) :: rloss,enloss
 real :: cldnumratio
+!Diagnostic: water of the origin and destination before a transfer
+real(kind=8) :: rx_pair_before
 
 ! Make sure all rxfer values are nonnegative
 
@@ -1656,15 +1658,19 @@ do lcat = 1,8
                  endif
                endif
                !Update mixing ratio, number, and heat storage
+               rx_pair_before = dble(rx(k,lcat)) + dble(rx(k,jcat))
                rx(k,lcat) = rx(k,lcat) - rxfer(k,lcat,jcat)
                rx(k,jcat) = rx(k,jcat) + rxfer(k,lcat,jcat)
+               !Diagnostic: water that rounding of this pair creates
+               cons_dw(icons_collround) = cons_dw(icons_collround) &
+                  + (dble(rx(k,lcat)) + dble(rx(k,jcat)) - rx_pair_before)*dble(cons_colwt(k))
                qr(k,lcat) = qr(k,lcat) - qrxfer(k,lcat,jcat)
                qr(k,jcat) = qr(k,jcat) + qrxfer(k,lcat,jcat)
                cx(k,lcat) = cx(k,lcat) - enxfer(k,lcat,jcat)
                cx(k,jcat) = cx(k,jcat) + enxfer(k,lcat,jcat)
                if(rx(k,lcat)<=0.0 .or. cx(k,lcat)<=0.0) then
                  !Audit test harness: mass and number that this zeroing deletes
-                 cons_dw(icons_collzero) = cons_dw(icons_collzero) + dble(max(0.,rx(k,lcat)))*dble(cons_colwt(k))
+                 cons_dw(icons_collzero) = cons_dw(icons_collzero) + dble(rx(k,lcat))*dble(cons_colwt(k))
                  cons_dn(icons_collzero) = cons_dn(icons_collzero) + dble(max(0.,cx(k,lcat)))*dble(cons_colwt(k))
                  rx(k,lcat)=0.0
                  cx(k,lcat)=0.0

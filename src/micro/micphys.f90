@@ -369,11 +369,13 @@ data bdiam /   15E-6,     25E-6,    71E-6,    &
 
 !Audit test harness: column conservation diagnostics (see cons_column_totals
 !in mic_misc.f90). Number of microphysics stages and their indices.
-integer, parameter :: ncons = 9
+integer, parameter :: ncons = 10
 integer, parameter :: icons_mean=1,icons_vapor=2,icons_coll=3,icons_melt=4 &
    ,icons_cldnuc=5,icons_icenuc=6,icons_sedim=7,icons_negadj=8
 !Hydrometeor mass and number that colxfers deletes when it zeroes a category
 integer, parameter :: icons_collzero=9
+!Diagnostic: water created by rounding in the colxfers transfer pairs
+integer, parameter :: icons_collround=10
 !Change of column water (kg/m2) and hydrometeor number (#/m2) in each stage
 !for the present column; double precision because they are small
 !differences of large column totals
