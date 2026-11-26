@@ -25,7 +25,7 @@ character(len=*) :: group,vr,cc
 real :: ff
 integer :: ii,nv
 integer :: inrflg
-integer, parameter ::nvgrid=38,nvstrt=79,nvindat=156,nvsound=13
+integer, parameter ::nvgrid=38,nvstrt=79,nvindat=158,nvsound=13
 integer ::  igrids(nvgrid),istart(nvstrt),iindat(nvindat),isound(nvsound)
 character(len=16) :: grids(nvgrid),start(nvstrt),indat(nvindat),sound(nvsound)
 data igrids/nvgrid*0/,istart/nvstrt*0/,iindat/nvindat*0/,isound/nvsound*0/
@@ -78,7 +78,7 @@ DATA INDAT/  &
      ,'SALTS_MAX','IAEROLBC','ICO2LBC','BCTAU','IAERO_CHEM'              &
      ,'AERO_EPSILON','AERO_MEDRAD','ITRKEPSILON','ITRKDUST'              &
      ,'ITRKDUSTIFN','SCMTIME','ISCMX','ISCMY','FRACSAT','IABCARB'        &
-     ,'ABC1_MAX','ABC2_MAX'/
+     ,'ABC1_MAX','ABC2_MAX','IBUBNOISE','BUBNOISE_AMP'/
 DATA SOUND/  &
       'IPSFLG','ITSFLG','IRTSFLG','IUSFLG','IO3FLG','SOUND_FILE'         &
       ,'HS','PS','TS','RTS','US','VS','O3S'/
@@ -304,6 +304,8 @@ IF(GROUP.EQ.'$MODEL_OPTIONS') THEN
  IF(VR.EQ.'AKMIN')        CALL varsetf (VR,AKMIN(NV),NV,MAXGRDS,FF,0.,5.)
  IF(VR.EQ.'FRACSAT')      CALL varsetf (VR,FRACSAT,NV,1,FF,0.000,999.000)
  IF(VR.EQ.'IBUBBLE')      CALL varseti (VR,IBUBBLE,NV,1,II,0,3)
+ IF(VR.EQ.'IBUBNOISE')    CALL varseti (VR,BUBNOISE_SEED,NV,1,II,0,2000000000)
+ IF(VR.EQ.'BUBNOISE_AMP') CALL varsetf (VR,BUBNOISE_AMP,NV,1,FF,0.,5.)
  IF(VR.EQ.'IBUBGRD')      CALL varseti (VR,IBUBGRD,NV,1,II,1,10)
  IF(VR.EQ.'IBDXIA')       CALL varseti (VR,IBDXIA,NV,1,II,1,3000)
  IF(VR.EQ.'IBDXIZ')       CALL varseti (VR,IBDXIZ,NV,1,II,1,3000)

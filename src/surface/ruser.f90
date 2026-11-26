@@ -522,6 +522,9 @@ real acetmp6,acetmp7,acetmp8,acetmp9
 real bubctrx,bubctry,bubctrz
 real bubradx,bubrady,bubradz
 real, dimension(:,:), allocatable :: bub_rand_nums
+!Audit test harness: random-number seed of the bubble noise
+integer :: n_seed_values,seed_index
+integer, dimension(:), allocatable :: seed_values
 
 if(ibubble==1) then
  if(print_msg) then
@@ -667,6 +670,45 @@ elseif(ibubble==3) then
    endif ! in lowest 500 m
  enddo ! k
 
+endif
+
+!Audit test harness: seeded random theta noise on top of the bubble, so that
+!ensemble members differ by a perturbation that grows (BUBNOISE_SEED > 0)
+if(bubnoise_seed > 0) then
+ if(print_msg) print*,'Bubble noise: seed, amplitude (K) =',bubnoise_seed,bubnoise_amp
+ !Seed the generator on the process that draws the numbers for the whole domain
+ if ((my_rams_num .eq. mainnum) .or. (nmachs .eq. 1)) then
+   call random_seed (size=n_seed_values)
+   allocate (seed_values(n_seed_values))
+   do seed_index = 1,n_seed_values
+     seed_values(seed_index) = bubnoise_seed + 7919 * seed_index
+   enddo
+   call random_seed (put=seed_values)
+   deallocate (seed_values)
+ endif
+ do k=2,m1
+   !Noise over the lowest kilometre above level 2, decreasing linearly to zero
+   if( zt(k) <= (1000.+zt(2)) ) then
+     allocate(bub_rand_nums(nnxp(ibubgrd), nnyp(ibubgrd)))
+     !One process draws numbers between -1 and 1 for the whole domain
+     if ((my_rams_num .eq. mainnum) .or. (nmachs .eq. 1)) then
+       CALL calc_bub_rand_nums (nnxp(ibubgrd),nnyp(ibubgrd),bub_rand_nums)
+     endif
+     !Every process receives the same numbers
+     if (nmachs .gt. 1) then
+       CALL broadcast_bub_rand_nums (nnxp(ibubgrd)*nnyp(ibubgrd), bub_rand_nums)
+     endif
+     !Add this subdomain's share of the noise to theta-il
+     do j = 1, m3
+       do i = 1, m2
+         R = bub_rand_nums(i+i0,j+j0) * bubnoise_amp * (1000.+zt(2)-zt(k))/1000.
+         thp(k,i,j) = thp(k,i,j) + R
+         if(k==2) thp(1,i,j) = thp(k,i,j)
+       enddo
+     enddo
+     deallocate(bub_rand_nums)
+   endif
+ enddo
 endif
 
 return

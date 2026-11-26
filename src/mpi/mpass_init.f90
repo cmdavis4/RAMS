@@ -29,7 +29,7 @@ implicit none
   !Saleeby(2016)
   !Increment memory buffer size here if you add RAMSIN Namelist variables.
   !Add to the appropriate section below as (#-of-them * arraysize).
-  nwords = 226 * 1                 & !single values
+  nwords = 228 * 1                 & !single values
          +   1 * 8                 & !micro (8-hydromet types for gnu)
          +   3 * aerocat           & !micro (number aerosol species)
          +  45 * maxgrds           & !grid-dependent (max grids)
@@ -252,6 +252,8 @@ implicit none
     CALL par_put_float (AKMIN,MAXGRDS)
     CALL par_put_float (FRACSAT,1)
     CALL par_put_int   (IBUBBLE,1)
+    CALL par_put_int   (BUBNOISE_SEED,1)
+    CALL par_put_float (BUBNOISE_AMP,1)
     CALL par_put_int   (IBUBGRD,1)
     CALL par_put_int   (IBDXIA,1)
     CALL par_put_int   (IBDXIZ,1)
@@ -600,6 +602,8 @@ implicit none
     CALL par_get_float (AKMIN,MAXGRDS)
     CALL par_get_float (FRACSAT,1)
     CALL par_get_int   (IBUBBLE,1)
+    CALL par_get_int   (BUBNOISE_SEED,1)
+    CALL par_get_float (BUBNOISE_AMP,1)
     CALL par_get_int   (IBUBGRD,1)
     CALL par_get_int   (IBDXIA,1)
     CALL par_get_int   (IBDXIZ,1)

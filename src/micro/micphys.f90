@@ -143,6 +143,10 @@ real, dimension(nzpmax) :: xdust1cldrt,xdust2cldrt,xdust1drzrt,xdust2drzrt
 !******Variables Needed for BUBBLE SIMULATION ******************************
 integer :: ibubble,ibubgrd,ibdxia,ibdxiz,ibdyja,ibdyjz,ibdzk1,ibdzk2
 real :: bthp,brtp
+!Audit test harness: seed (0 = no noise) and amplitude (K) of the random theta
+!noise added to the bubble
+integer :: bubnoise_seed = 0
+real :: bubnoise_amp = 0.
 
 !******Variables Needed for CONVERGENCE FORCING ****************************
 integer :: iconv,icongr,icicent,icjcent,icvert,ickmax,ickcent
@@ -365,9 +369,11 @@ data bdiam /   15E-6,     25E-6,    71E-6,    &
 
 !Audit test harness: column conservation diagnostics (see cons_column_totals
 !in mic_misc.f90). Number of microphysics stages and their indices.
-integer, parameter :: ncons = 8
+integer, parameter :: ncons = 9
 integer, parameter :: icons_mean=1,icons_vapor=2,icons_coll=3,icons_melt=4 &
    ,icons_cldnuc=5,icons_icenuc=6,icons_sedim=7,icons_negadj=8
+!Hydrometeor mass and number that colxfers deletes when it zeroes a category
+integer, parameter :: icons_collzero=9
 !Change of column water (kg/m2) and hydrometeor number (#/m2) in each stage
 !for the present column; double precision because they are small
 !differences of large column totals
