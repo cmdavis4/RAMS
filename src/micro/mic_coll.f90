@@ -232,8 +232,11 @@ endif
    un1cc = tn1cc * en1cgs_2 * dtlt6
    un2cc = tn2cc * en1cgs_2 * dtlt6
 
-   um1cr = 10. ** tm1cr * en1cgs * dtlt3
-   un1cr = 10. ** tn1cr * en1cgs * dtlt6
+   !Raindrop fall speed scales as (dn0i ** .5) (see the comment below), so
+   !collection by rain does too. Cloud-cloud collisions are left as they are,
+   !because cloud droplets fall at Stokes speeds, which do not depend on dn0.
+   um1cr = 10. ** tm1cr * en1cgs * dtlt3 * sqrt(dn0i(k))
+   un1cr = 10. ** tn1cr * en1cgs * dtlt6 * sqrt(dn0i(k))
    !un3rr = 10. ** tn3rr * dtlt6 !rain-rain done in "cols"
    !Saleeby(1-13-06) If rain mixing ratio is zero, do not collect cloud
    if(r3cgs == 0.) then
@@ -249,8 +252,9 @@ endif
    un1cd = tn1cd * en1cgs * en2cgs * dtlt6
    um2cd = tm2cd * en1cgs * en2cgs * dtlt3
    un2cd = tn2cd * en1cgs * en2cgs * dtlt6
-   um2cr = 10. ** tm2cr * en2cgs * dtlt3
-   un2cr = 10. ** tn2cr * en2cgs * dtlt6
+   !Collection of drizzle by rain scales with raindrop fall speed, as above
+   um2cr = 10. ** tm2cr * en2cgs * dtlt3 * sqrt(dn0i(k))
+   un2cr = 10. ** tn2cr * en2cgs * dtlt6 * sqrt(dn0i(k))
    !Saleeby(1-13-06) If rain mixing ratio is zero, do not collect drizzle
    if(r3cgs == 0.) then
      um2cr=0.
@@ -466,9 +470,11 @@ if(jcat==8)then
 endif
 !***************************************************************************
 
- um1ci = 10. ** tm1ci * en1cgs * dtlt3
- un1ci = 10. ** tn1ci * en1cgs * dtlt6
- urime = 10. ** trime * en1cgs * dtlt3
+ !Ice fall speed scales as (dn0i ** .5), as in colfacr for the bulk
+ !collection routines, so riming does too
+ um1ci = 10. ** tm1ci * en1cgs * dtlt3 * sqrt(dn0i(k))
+ un1ci = 10. ** tn1ci * en1cgs * dtlt6 * sqrt(dn0i(k))
+ urime = 10. ** trime * en1cgs * dtlt3 * sqrt(dn0i(k))
 
 !For Cloud-ice collisions 4=snow, 5=aggregates, 6=graupel, 7=hail
  umcld = min(rx(k,jcat),um1ci * dn0i(k))
