@@ -740,12 +740,14 @@ do k = k1(11),k2(11)
    denfac(k) = sqrt(dn0i(k))
 
    colfacr(k) = colf * denfac(k) * dn0(k)
-   colfacr2(k) = 2. * colfacr(k)
+   !Self-collection mass already counts both partners
+   colfacr2(k) = colfacr(k)
 
 !Saleeby(2010): Loftus: remove density from: colfacc(k) = colfacr(k) * dn0(k)
    colfacc(k) = colfacr(k)
 
-   colfacc2(k) = 2. * colfacc(k)
+   !Unordered pairs are half the ordered-pair table integral
+   colfacc2(k) = 0.5 * colfacc(k)
 
    tref(k,1)   = tairc(k) - min(25.,700. * (rvlsair(k) - rv(k)))
    sa(k,2) = thrmcon(k) * sa(k,1)
