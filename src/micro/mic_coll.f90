@@ -507,12 +507,13 @@ endif
    rsip = sip * emb0(3) * dn0i(k)
    qrsip = qcoal * rsip
    rcoal = rcoal - rsip
-   enxfer(k,jcat,3) = enxfer(k,jcat,3) + sip
+   !sip is #/m^3, so convert it to #/kg with dn0i like rsip
+   enxfer(k,jcat,3) = enxfer(k,jcat,3) + sip * dn0i(k)
    rxfer(k,jcat,3)  = rxfer(k,jcat,3) + rsip
    qrxfer(k,jcat,3) = qrxfer(k,jcat,3) + qrsip
    if(imbudget>=1)then
-     if(jcat==1) xcldsiphmt_tmp(k) = sip * budget_scalent
-     if(jcat==8) xdrzsiphmt_tmp(k) = sip * budget_scalent
+     if(jcat==1) xcldsiphmt_tmp(k) = sip * dn0i(k) * budget_scalent
+     if(jcat==8) xdrzsiphmt_tmp(k) = sip * dn0i(k) * budget_scalent
    endif
  endif
 
