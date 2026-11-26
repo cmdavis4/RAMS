@@ -554,7 +554,8 @@ enddo
 return
 END SUBROUTINE snownuc
 !##############################################################################
-Subroutine icenuc (m1,kc1,kc2,kd1,kd2,k1pnuc,k2pnuc,ngr,rv,dn0,dtlt,i,j)
+Subroutine icenuc (m1,kc1,kc2,kd1,kd2,k1pnuc,k2pnuc,frzrain_cat,k1frzrain,k2frzrain  &
+   ,ngr,rv,dn0,dtlt,i,j)
 
 use rconstants
 use micphys
@@ -562,6 +563,7 @@ use micphys
 implicit none
 
 integer :: m1,kc1,kc2,kd1,kd2,k1pnuc,k2pnuc,ngr,k,idnc,itc,irhhz,ithz,lcat,i,j
+integer :: frzrain_cat,k1frzrain,k2frzrain,frzcat
 real :: dn1,fraccld,ridnc,dtlt,ssi0,wdnc2,tc,ritc,wtc2  &
        ,pbvi,ptvi,pdvi,ptotvi,fracifn,cldnuc,rhhz,haznuc  &
        ,rirhhz,wrhhz2,thz,rithz,wthz2,frachaz,ssi,diagni,heterofrac  &
@@ -788,6 +790,16 @@ enddo
 !************************************************************************
 k1pnuc = 2
 k2pnuc = 1
+
+!Immersion-frozen raindrops join hail, or graupel if hail is off. With
+!neither category on, rain does not immersion freeze.
+frzrain_cat = 0
+if (jnmb(6) >= 1) frzrain_cat = 6
+if (jnmb(7) >= 1) frzrain_cat = 7
+!Bottom and top levels where rain froze (empty range to start)
+k1frzrain = m1
+k2frzrain = 1
+
 do k = 2,m1-1
    rhhz = rv(k) / rvlsair(k)
    haznuc = 0.
@@ -956,7 +968,12 @@ do k = 2,m1-1
    if(iifn==3 .and. iccnlev>=1 .and. jnmb(1)>=5) then
 
     do lcat=1,ncat
-     if(lcat==1.or.lcat==8.or.lcat==2) then
+     if(lcat==1.or.lcat==8.or.(lcat==2.and.frzrain_cat>0)) then
+
+      !Frozen cloud and drizzle drops become pristine ice. Frozen raindrops
+      !are far heavier than pristine crystals, so they join graupel or hail.
+      frzcat = 3
+      if(lcat==2) frzcat = frzrain_cat
 
       frzc  = 0.0
       frzr  = 0.0
@@ -1011,24 +1028,24 @@ do k = 2,m1-1
         rxferratio = min(1.0,frzr/max(1.0e-12,rx(k,lcat)))
         ccnmass  = cnmhx(k,lcat) * rxferratio
         cnmhx(k,lcat) = cnmhx(k,lcat) - ccnmass
-        cnmhx(k,3)    = cnmhx(k,3)    + ccnmass
+        cnmhx(k,frzcat) = cnmhx(k,frzcat) + ccnmass
         if(itrkepsilon==1)then
          scnmass  = snmhx(k,lcat) * rxferratio
          snmhx(k,lcat) = snmhx(k,lcat) - scnmass
-         snmhx(k,3)    = snmhx(k,3)    + scnmass
+         snmhx(k,frzcat) = snmhx(k,frzcat) + scnmass
         endif
         if(itrkdust==1)then
          dcnmass  = dnmhx(k,lcat) * rxferratio
          dnmhx(k,lcat) = dnmhx(k,lcat) - dcnmass
-         dnmhx(k,3)    = dnmhx(k,3)    + dcnmass
+         dnmhx(k,frzcat) = dnmhx(k,frzcat) + dcnmass
         endif
         if(itrkdustifn==1)then
          !Add new immersion freezing dust mass to dust as IN tracking
-         dinhx(k,3)    = dinhx(k,3)    + dcnmass
+         dinhx(k,frzcat) = dinhx(k,frzcat) + dcnmass
          !Xfer dust mass from liquid hydromet to ice if present
          dinmass  = dinhx(k,lcat) * rxferratio
          dinhx(k,lcat) = dinhx(k,lcat) - dinmass
-         dinhx(k,3)    = dinhx(k,3)    + dinmass
+         dinhx(k,frzcat) = dinhx(k,frzcat) + dinmass
         endif
        endif
 
@@ -1037,10 +1054,22 @@ do k = 2,m1-1
        immerhx(k,lcat) = max(0.,immerhx(k,lcat)-frzc)
       endif
 
-      !Update nucleation additive arrays for hazenuc and IN nuc
-      vapnucr = vapnucr + frzr
-      vapnuc  = vapnuc  + frzc
-      immerin = immerin + frzc
+      if(frzcat==3) then
+       !Update nucleation additive arrays for hazenuc and IN nuc
+       vapnucr = vapnucr + frzr
+       vapnuc  = vapnuc  + frzc
+       immerin = immerin + frzc
+      elseif(frzr > 0.0) then
+       !Frozen raindrops join graupel or hail as ice at the air temperature
+       !(internal energy 2093 J/kg/K times temperature in C)
+       qr(k,frzcat) = qx(k,frzcat) * rx(k,frzcat) + frzr * 2093. * tairc(k)
+       rx(k,frzcat) = rx(k,frzcat) + frzr
+       cx(k,frzcat) = cx(k,frzcat) + frzc
+       qx(k,frzcat) = qr(k,frzcat) / rx(k,frzcat)
+       !Record the levels where rain froze
+       if (k < k1frzrain) k1frzrain = k
+       if (k > k2frzrain) k2frzrain = k
+      endif
       ifnnucx(k) = ifnnucx(k) + frzc
 
      endif

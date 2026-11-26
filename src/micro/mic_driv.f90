@@ -204,7 +204,8 @@ type (radiate_vars) :: radiate
 integer :: i,j,k,lcat,jcat,icv,icx,mc1,mc2,mc3,mc4,m1  &
           ,ngr  &
           ,maxnzp,mcat  &
-          ,k1cnuc,k2cnuc,k1dnuc,k2dnuc,k1pnuc,k2pnuc,lhcat,lcatact
+          ,k1cnuc,k2cnuc,k1dnuc,k2dnuc,k1pnuc,k2pnuc,lhcat,lcatact  &
+          ,frzrain_cat,k1frzrain,k2frzrain
 
 real,    dimension(8)   :: dpcp0
 integer, dimension(8)   :: mcats,mivap,mix02
@@ -533,9 +534,15 @@ if (jnmb(8) .ge. 3) CALL enemb (m1,k1,k2,8,dn0(1))
 rx_lhr = rx
 qx_lhr = qx
 
+! No raindrops freeze unless icenuc says so
+frzrain_cat = 0
+k1frzrain = m1
+k2frzrain = 1
+
 ! Ice nucleation
 if (jnmb(3) .ge. 1 .and. iifn .lt. 4) then
-   CALL icenuc (m1,k1(1),k2(1),k1(8),k2(8),k1pnuc,k2pnuc,ngr,rv(1)  &
+   CALL icenuc (m1,k1(1),k2(1),k1(8),k2(8),k1pnuc,k2pnuc  &
+   ,frzrain_cat,k1frzrain,k2frzrain,ngr,rv(1)  &
    ,dn0(1),dtlt,i,j)
 elseif (iifn .eq. 4) then
    CALL snownuc(m1,k1pnuc,k2pnuc,ngr,rv(1),dn0(1),dtlt,i,j)
@@ -554,6 +561,15 @@ if (jnmb(3) .ge. 1) then
  k1(3) = min(k1(3),k1pnuc)
  k2(3) = max(k2(3),k2pnuc)
  k3(3) = max(k2(3),k3(3))
+endif
+
+! Extend the graupel or hail layer to levels where raindrops froze,
+! then keep that category's mass and number in bounds
+if (frzrain_cat > 0 .and. k2frzrain >= k1frzrain) then
+ k1(frzrain_cat) = min(k1(frzrain_cat),k1frzrain)
+ k2(frzrain_cat) = max(k2(frzrain_cat),k2frzrain)
+ k3(frzrain_cat) = max(k2(frzrain_cat),k3(frzrain_cat))
+ if (jnmb(frzrain_cat) .ge. 3) CALL enemb (m1,k1,k2,frzrain_cat,dn0(1))
 endif
 
 ! Keeps pristine, cloud, and drizzle mass and number in bounds
@@ -1341,6 +1357,20 @@ if(imbudget>=1)then
   enddo
 
  endif ! End test for whether pristine ice is predicted
+
+ ! Immersion freezing of rain: the lost rain froze into graupel or hail
+ if (jnmb(2) .ge. 1) then
+  do k=k1(2),k2(2)
+    if (lhrtheta) then
+      xlatheatfrz(k) = xlatheatfrz(k) - (alli/pitot(k))*(rx(k,2)-rx_lhr(k,2))
+      xlatheatfrzt(k) = xlatheatfrzt(k) - (alli/pitot(k))*(rx(k,2)-rx_lhr(k,2))
+    else
+      xlatheatfrz(k) = xlatheatfrz(k) - alli * cpi * (rx(k,2)-rx_lhr(k,2))
+      xlatheatfrzt(k) = xlatheatfrzt(k) - alli * cpi * (rx(k,2)-rx_lhr(k,2))
+    endif
+    xfreezicenuct(k) = xfreezicenuct(k) - (rx(k,2)-rx_lhr(k,2))*budget_scalet
+  enddo
+ endif
 
 endif
 
