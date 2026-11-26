@@ -1100,7 +1100,16 @@ if(imbudget>=1)then
             latheat = alvi * cpi * &
               (rx(k,lcat)*(1.-fracliq1)-rx_lhr(k,lcat)*(1.-fracliq1))
         endif
-        xlatheatvap(k) = xlatheatvap(k) + latheat 
+        xlatheatvap(k) = xlatheatvap(k) + latheat
+        xlatheatvapt(k) = xlatheatvapt(k) + latheat
+
+        ! Vapor exchange with the liquid fraction releases the vaporization heat
+        if (lhrtheta) then
+            latheat = (alvl/pitot(k)) * (rx(k,lcat)-rx_lhr(k,lcat)) * fracliq1
+        else
+            latheat = alvl * cpi * (rx(k,lcat)-rx_lhr(k,lcat)) * fracliq1
+        endif
+        xlatheatvap(k) = xlatheatvap(k) + latheat
         xlatheatvapt(k) = xlatheatvapt(k) + latheat
 
         ! Now calculate melting
@@ -1292,11 +1301,11 @@ if(imbudget>=1)then
   if (jnmb(1) .ge. 1) then
     do k=k1(1),k2(1) ! Loss of cloud1
       if (lhrtheta) then
-        xlatheatvap(k) = xlatheatvap(k) - (alli/pitot(k))*(rx(k,1)-rx_lhr(k,1))
-        xlatheatvapt(k) = xlatheatvapt(k) - (alli/pitot(k))*(rx(k,1)-rx_lhr(k,1))
+        xlatheatfrz(k) = xlatheatfrz(k) - (alli/pitot(k))*(rx(k,1)-rx_lhr(k,1))
+        xlatheatfrzt(k) = xlatheatfrzt(k) - (alli/pitot(k))*(rx(k,1)-rx_lhr(k,1))
       else
-        xlatheatvap(k) = xlatheatvap(k) - alli * cpi * (rx(k,1)-rx_lhr(k,1))
-        xlatheatvapt(k) = xlatheatvapt(k) - alli * cpi * (rx(k,1)-rx_lhr(k,1))
+        xlatheatfrz(k) = xlatheatfrz(k) - alli * cpi * (rx(k,1)-rx_lhr(k,1))
+        xlatheatfrzt(k) = xlatheatfrzt(k) - alli * cpi * (rx(k,1)-rx_lhr(k,1))
       endif
       ! Compute freezing from (contact nucleation + immersion freezing nucleation +
       ! homogeneous freezing nucleation)
@@ -1306,11 +1315,11 @@ if(imbudget>=1)then
   if (jnmb(8) .ge. 1) then
     do k=k1(8),k2(8) ! Loss of cloud2
       if (lhrtheta) then
-        xlatheatvap(k) = xlatheatvap(k) - (alli/pitot(k))*(rx(k,8)-rx_lhr(k,8))
-        xlatheatvapt(k) = xlatheatvapt(k) - (alli/pitot(k))*(rx(k,8)-rx_lhr(k,8))
+        xlatheatfrz(k) = xlatheatfrz(k) - (alli/pitot(k))*(rx(k,8)-rx_lhr(k,8))
+        xlatheatfrzt(k) = xlatheatfrzt(k) - (alli/pitot(k))*(rx(k,8)-rx_lhr(k,8))
       else
-        xlatheatvap(k) = xlatheatvap(k) - alli * cpi * (rx(k,8)-rx_lhr(k,8))
-        xlatheatvapt(k) = xlatheatvapt(k) - alli * cpi * (rx(k,8)-rx_lhr(k,8))
+        xlatheatfrz(k) = xlatheatfrz(k) - alli * cpi * (rx(k,8)-rx_lhr(k,8))
+        xlatheatfrzt(k) = xlatheatfrzt(k) - alli * cpi * (rx(k,8)-rx_lhr(k,8))
       endif
       ! Compute freezing from (contact nucleation + immersion freezing nucleation +
       ! homogeneous freezing nucleation)
