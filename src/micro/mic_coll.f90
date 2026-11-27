@@ -520,8 +520,8 @@ endif
    rxfer(k,jcat,3)  = rxfer(k,jcat,3) + rsip
    qrxfer(k,jcat,3) = qrxfer(k,jcat,3) + qrsip
    if(imbudget>=1)then
-     if(jcat==1) xcldsiphmt_tmp(k) = sip * dn0i(k) * budget_scalent
-     if(jcat==8) xdrzsiphmt_tmp(k) = sip * dn0i(k) * budget_scalent
+     if(jcat==1) xcldsiphmt_tmp(k) = xcldsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
+     if(jcat==8) xdrzsiphmt_tmp(k) = xdrzsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
    endif
  endif
 
@@ -1095,8 +1095,8 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
       rxfer(k,mx,3) = rxfer(k,mx,3) + rsip
       qrxfer(k,mx,3) = qrxfer(k,mx,3) + qrsip
       if(imbudget>=1)then
-        if(mx==1) xcldsiphmt_tmp(k) = sip * dn0i(k) * budget_scalent
-        if(mx==8) xdrzsiphmt_tmp(k) = sip * dn0i(k) * budget_scalent
+        if(mx==1) xcldsiphmt_tmp(k) = xcldsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
+        if(mx==8) xdrzsiphmt_tmp(k) = xdrzsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
       endif
    endif
 
