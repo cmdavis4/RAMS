@@ -299,98 +299,7 @@ if (iand(ibcon,1) .ne. 0) then
    if(iaggr  >= 1) micro%pcpva(k,1,j) = 0.
    if(igraup >= 1) micro%pcpvg(k,1,j) = 0.
    if(ihail  >= 1) micro%pcpvh(k,1,j) = 0.
-   if(level==3) then
-    if(imbudget>=1)then
-     micro%latheatvap      (k,1,j) = 0.
-     micro%latheatfrz      (k,1,j) = 0.
-     micro%latheatvapt     (k,1,j) = 0.
-     micro%latheatfrzt     (k,1,j) = 0.
-     micro%nuccldrt        (k,1,j) = 0.
-     micro%nuccldct        (k,1,j) = 0.
-     micro%nucicert        (k,1,j) = 0.
-     micro%nucicect        (k,1,j) = 0.
-     micro%vapliqt         (k,1,j) = 0.
-     micro%vapicet         (k,1,j) = 0.
-     micro%evapliqt        (k,1,j) = 0.
-     micro%evapicet        (k,1,j) = 0.
-     micro%melt2liqthermt  (k,1,j) = 0.
-     micro%melt2raincolt   (k,1,j) = 0.
-     micro%meltvapt        (k,1,j) = 0.
-     micro%meltcolmeltt    (k,1,j) = 0.
-     micro%freezvapt       (k,1,j) = 0.
-     micro%freezcolmeltt   (k,1,j) = 0.
-     micro%freezicenuct    (k,1,j) = 0.
-     micro%cld2raint       (k,1,j) = 0.
-     micro%cld2drizt       (k,1,j) = 0.
-     micro%drz2raint       (k,1,j) = 0.
-     micro%rimecldt        (k,1,j) = 0.
-     micro%rimedrzt        (k,1,j) = 0.
-     micro%rimeraint       (k,1,j) = 0.
-     micro%aggrselfprist   (k,1,j) = 0.
-     micro%aggrselfsnowt   (k,1,j) = 0.
-     micro%aggrpsprist     (k,1,j) = 0.
-     micro%aggrpssnowt     (k,1,j) = 0.
-     micro%rainbreakupt    (k,1,j) = 0.
-     micro%cldsiphmt       (k,1,j) = 0.
-     micro%drzsiphmt       (k,1,j) = 0.
-     micro%rainshedt       (k,1,j) = 0.
-    endif
-    if(imbudget>=2)then
-     micro%inuchomrt     (k,1,j) = 0.
-     micro%inuccontrt    (k,1,j) = 0.
-     micro%inucifnrt     (k,1,j) = 0.
-     micro%inuchazrt     (k,1,j) = 0.
-     micro%inuchomct     (k,1,j) = 0.
-     micro%inuccontct    (k,1,j) = 0.
-     micro%inucifnct     (k,1,j) = 0.
-     micro%inuchazct     (k,1,j) = 0.
-     micro%vapcldt       (k,1,j) = 0.
-     micro%vapraint      (k,1,j) = 0.
-     micro%vapprist      (k,1,j) = 0.
-     micro%vapsnowt      (k,1,j) = 0.
-     micro%vapaggrt      (k,1,j) = 0.
-     micro%vapgraut      (k,1,j) = 0.
-     micro%vaphailt      (k,1,j) = 0.
-     micro%vapdrizt      (k,1,j) = 0.
-     micro%evapcldt      (k,1,j) = 0.
-     micro%evapraint     (k,1,j) = 0.
-     micro%evapprist     (k,1,j) = 0.
-     micro%evapsnowt     (k,1,j) = 0.
-     micro%evapaggrt     (k,1,j) = 0.
-     micro%evapgraut     (k,1,j) = 0.
-     micro%evaphailt     (k,1,j) = 0.
-     micro%evapdrizt     (k,1,j) = 0.
-     micro%meltpristhmt  (k,1,j) = 0.
-     micro%meltsnowthmt  (k,1,j) = 0.
-     micro%meltaggrthmt  (k,1,j) = 0.
-     micro%meltgrauthmt  (k,1,j) = 0.
-     micro%melthailthmt  (k,1,j) = 0.
-     micro%meltpriscolt  (k,1,j) = 0.
-     micro%meltsnowcolt  (k,1,j) = 0.
-     micro%meltaggrcolt  (k,1,j) = 0.
-     micro%meltgraucolt  (k,1,j) = 0.
-     micro%melthailcolt  (k,1,j) = 0.
-     micro%rimecldsnowt  (k,1,j) = 0.
-     micro%rimecldaggrt  (k,1,j) = 0.
-     micro%rimecldgraut  (k,1,j) = 0.
-     micro%rimecldhailt  (k,1,j) = 0.
-     micro%rimedrzsnowt  (k,1,j) = 0.
-     micro%rimedrzaggrt  (k,1,j) = 0.
-     micro%rimedrzgraut  (k,1,j) = 0.
-     micro%rimedrzhailt  (k,1,j) = 0.
-     micro%rimerainprist (k,1,j) = 0.
-     micro%rimerainsnowt (k,1,j) = 0.
-     micro%rimerainaggrt (k,1,j) = 0.
-     micro%rimeraingraut (k,1,j) = 0.
-     micro%rimerainhailt (k,1,j) = 0.
-    endif
-    if(imbudget==3 .and. idust>=1)then
-     micro%dust1cldrt    (k,1,j) = 0.
-     micro%dust2cldrt    (k,1,j) = 0.
-     micro%dust1drzrt    (k,1,j) = 0.
-     micro%dust2drzrt    (k,1,j) = 0.
-    endif
-   endif
+   if(level==3) CALL zero_micro_budget_point (micro,k,1,j)
   enddo
   if(level==3 .and. iccnlev>=2)then
    micro%accpaero(1,j) = 0.
@@ -424,98 +333,7 @@ if (iand(ibcon,2) .ne. 0) then
    if(iaggr  >= 1) micro%pcpva(k,m2,j) = 0.
    if(igraup >= 1) micro%pcpvg(k,m2,j) = 0.
    if(ihail  >= 1) micro%pcpvh(k,m2,j) = 0.
-   if(level==3) then
-    if(imbudget>=1)then
-     micro%latheatvap      (k,m2,j) = 0.
-     micro%latheatfrz      (k,m2,j) = 0.
-     micro%latheatvapt     (k,m2,j) = 0.
-     micro%latheatfrzt     (k,m2,j) = 0.
-     micro%nuccldrt        (k,m2,j) = 0.
-     micro%nuccldct        (k,m2,j) = 0.
-     micro%nucicert        (k,m2,j) = 0.
-     micro%nucicect        (k,m2,j) = 0.
-     micro%vapliqt         (k,m2,j) = 0.
-     micro%vapicet         (k,m2,j) = 0.
-     micro%evapliqt        (k,m2,j) = 0.
-     micro%evapicet        (k,m2,j) = 0.
-     micro%melt2liqthermt  (k,m2,j) = 0.
-     micro%melt2raincolt   (k,m2,j) = 0.
-     micro%meltvapt        (k,m2,j) = 0.
-     micro%meltcolmeltt    (k,m2,j) = 0.
-     micro%freezvapt       (k,m2,j) = 0.
-     micro%freezcolmeltt   (k,m2,j) = 0.
-     micro%freezicenuct    (k,m2,j) = 0.
-     micro%cld2raint       (k,m2,j) = 0.
-     micro%cld2drizt       (k,m2,j) = 0.
-     micro%drz2raint       (k,m2,j) = 0.
-     micro%rimecldt        (k,m2,j) = 0.
-     micro%rimedrzt        (k,m2,j) = 0.
-     micro%rimeraint       (k,m2,j) = 0.
-     micro%aggrselfprist   (k,m2,j) = 0.
-     micro%aggrselfsnowt   (k,m2,j) = 0.
-     micro%aggrpsprist     (k,m2,j) = 0.
-     micro%aggrpssnowt     (k,m2,j) = 0.
-     micro%rainbreakupt    (k,m2,j) = 0.
-     micro%cldsiphmt       (k,m2,j) = 0.
-     micro%drzsiphmt       (k,m2,j) = 0.
-     micro%rainshedt       (k,m2,j) = 0.
-    endif
-    if(imbudget>=2)then
-     micro%inuchomrt     (k,m2,j) = 0.
-     micro%inuccontrt    (k,m2,j) = 0.
-     micro%inucifnrt     (k,m2,j) = 0.
-     micro%inuchazrt     (k,m2,j) = 0.
-     micro%inuchomct     (k,m2,j) = 0.
-     micro%inuccontct    (k,m2,j) = 0.
-     micro%inucifnct     (k,m2,j) = 0.
-     micro%inuchazct     (k,m2,j) = 0.
-     micro%vapcldt       (k,m2,j) = 0.
-     micro%vapraint      (k,m2,j) = 0.
-     micro%vapprist      (k,m2,j) = 0.
-     micro%vapsnowt      (k,m2,j) = 0.
-     micro%vapaggrt      (k,m2,j) = 0.
-     micro%vapgraut      (k,m2,j) = 0.
-     micro%vaphailt      (k,m2,j) = 0.
-     micro%vapdrizt      (k,m2,j) = 0.
-     micro%evapcldt      (k,m2,j) = 0.
-     micro%evapraint     (k,m2,j) = 0.
-     micro%evapprist     (k,m2,j) = 0.
-     micro%evapsnowt     (k,m2,j) = 0.
-     micro%evapaggrt     (k,m2,j) = 0.
-     micro%evapgraut     (k,m2,j) = 0.
-     micro%evaphailt     (k,m2,j) = 0.
-     micro%evapdrizt     (k,m2,j) = 0.
-     micro%meltpristhmt  (k,m2,j) = 0.
-     micro%meltsnowthmt  (k,m2,j) = 0.
-     micro%meltaggrthmt  (k,m2,j) = 0.
-     micro%meltgrauthmt  (k,m2,j) = 0.
-     micro%melthailthmt  (k,m2,j) = 0.
-     micro%meltpriscolt  (k,m2,j) = 0.
-     micro%meltsnowcolt  (k,m2,j) = 0.
-     micro%meltaggrcolt  (k,m2,j) = 0.
-     micro%meltgraucolt  (k,m2,j) = 0.
-     micro%melthailcolt  (k,m2,j) = 0.
-     micro%rimecldsnowt  (k,m2,j) = 0.
-     micro%rimecldaggrt  (k,m2,j) = 0.
-     micro%rimecldgraut  (k,m2,j) = 0.
-     micro%rimecldhailt  (k,m2,j) = 0.
-     micro%rimedrzsnowt  (k,m2,j) = 0.
-     micro%rimedrzaggrt  (k,m2,j) = 0.
-     micro%rimedrzgraut  (k,m2,j) = 0.
-     micro%rimedrzhailt  (k,m2,j) = 0.
-     micro%rimerainprist (k,m2,j) = 0.
-     micro%rimerainsnowt (k,m2,j) = 0.
-     micro%rimerainaggrt (k,m2,j) = 0.
-     micro%rimeraingraut (k,m2,j) = 0.
-     micro%rimerainhailt (k,m2,j) = 0.
-    endif
-    if(imbudget==3 .and. idust>=1)then
-     micro%dust1cldrt    (k,m2,j) = 0.
-     micro%dust2cldrt    (k,m2,j) = 0.
-     micro%dust1drzrt    (k,m2,j) = 0.
-     micro%dust2drzrt    (k,m2,j) = 0.
-    endif
-   endif
+   if(level==3) CALL zero_micro_budget_point (micro,k,m2,j)
   enddo
   if(level==3 .and. iccnlev>=2)then
    micro%accpaero(m2,j) = 0.
@@ -549,98 +367,7 @@ if ((iand(ibcon,4) .ne. 0) .and. (jdim .eq. 1)) then
      if(iaggr  >= 1) micro%pcpva(k,i,1) = 0.
      if(igraup >= 1) micro%pcpvg(k,i,1) = 0.
      if(ihail  >= 1) micro%pcpvh(k,i,1) = 0.
-     if(level==3) then
-      if(imbudget>=1)then
-       micro%latheatvap      (k,i,1) = 0.
-       micro%latheatfrz      (k,i,1) = 0.
-       micro%latheatvapt     (k,i,1) = 0.
-       micro%latheatfrzt     (k,i,1) = 0.
-       micro%nuccldrt        (k,i,1) = 0.
-       micro%nuccldct        (k,i,1) = 0.
-       micro%nucicert        (k,i,1) = 0.
-       micro%nucicect        (k,i,1) = 0.
-       micro%vapliqt         (k,i,1) = 0.
-       micro%vapicet         (k,i,1) = 0.
-       micro%evapliqt        (k,i,1) = 0.
-       micro%evapicet        (k,i,1) = 0.
-       micro%melt2liqthermt  (k,i,1) = 0.
-       micro%melt2raincolt   (k,i,1) = 0.
-       micro%meltvapt        (k,i,1) = 0.
-       micro%meltcolmeltt    (k,i,1) = 0.
-       micro%freezvapt       (k,i,1) = 0.
-       micro%freezcolmeltt   (k,i,1) = 0.
-       micro%freezicenuct    (k,i,1) = 0.
-       micro%cld2raint       (k,i,1) = 0.
-       micro%cld2drizt       (k,i,1) = 0.
-       micro%drz2raint       (k,i,1) = 0.
-       micro%rimecldt        (k,i,1) = 0.
-       micro%rimedrzt        (k,i,1) = 0.
-       micro%rimeraint       (k,i,1) = 0.
-       micro%aggrselfprist   (k,i,1) = 0.
-       micro%aggrselfsnowt   (k,i,1) = 0.
-       micro%aggrpsprist     (k,i,1) = 0.
-       micro%aggrpssnowt     (k,i,1) = 0.
-       micro%rainbreakupt    (k,i,1) = 0.
-       micro%cldsiphmt       (k,i,1) = 0.
-       micro%drzsiphmt       (k,i,1) = 0.
-       micro%rainshedt       (k,i,1) = 0.
-      endif
-      if(imbudget>=2)then
-       micro%inuchomrt     (k,i,1) = 0.
-       micro%inuccontrt    (k,i,1) = 0.
-       micro%inucifnrt     (k,i,1) = 0.
-       micro%inuchazrt     (k,i,1) = 0.
-       micro%inuchomct     (k,i,1) = 0.
-       micro%inuccontct    (k,i,1) = 0.
-       micro%inucifnct     (k,i,1) = 0.
-       micro%inuchazct     (k,i,1) = 0.
-       micro%vapcldt       (k,i,1) = 0.
-       micro%vapraint      (k,i,1) = 0.
-       micro%vapprist      (k,i,1) = 0.
-       micro%vapsnowt      (k,i,1) = 0.
-       micro%vapaggrt      (k,i,1) = 0.
-       micro%vapgraut      (k,i,1) = 0.
-       micro%vaphailt      (k,i,1) = 0.
-       micro%vapdrizt      (k,i,1) = 0.
-       micro%evapcldt      (k,i,1) = 0.
-       micro%evapraint     (k,i,1) = 0.
-       micro%evapprist     (k,i,1) = 0.
-       micro%evapsnowt     (k,i,1) = 0.
-       micro%evapaggrt     (k,i,1) = 0.
-       micro%evapgraut     (k,i,1) = 0.
-       micro%evaphailt     (k,i,1) = 0.
-       micro%evapdrizt     (k,i,1) = 0.
-       micro%meltpristhmt  (k,i,1) = 0.
-       micro%meltsnowthmt  (k,i,1) = 0.
-       micro%meltaggrthmt  (k,i,1) = 0.
-       micro%meltgrauthmt  (k,i,1) = 0.
-       micro%melthailthmt  (k,i,1) = 0.
-       micro%meltpriscolt  (k,i,1) = 0.
-       micro%meltsnowcolt  (k,i,1) = 0.
-       micro%meltaggrcolt  (k,i,1) = 0.
-       micro%meltgraucolt  (k,i,1) = 0.
-       micro%melthailcolt  (k,i,1) = 0.
-       micro%rimecldsnowt  (k,i,1) = 0.
-       micro%rimecldaggrt  (k,i,1) = 0.
-       micro%rimecldgraut  (k,i,1) = 0.
-       micro%rimecldhailt  (k,i,1) = 0.
-       micro%rimedrzsnowt  (k,i,1) = 0.
-       micro%rimedrzaggrt  (k,i,1) = 0.
-       micro%rimedrzgraut  (k,i,1) = 0.
-       micro%rimedrzhailt  (k,i,1) = 0.
-       micro%rimerainprist (k,i,1) = 0.
-       micro%rimerainsnowt (k,i,1) = 0.
-       micro%rimerainaggrt (k,i,1) = 0.
-       micro%rimeraingraut (k,i,1) = 0.
-       micro%rimerainhailt (k,i,1) = 0.
-      endif
-      if(imbudget==3 .and. idust>=1)then
-       micro%dust1cldrt    (k,i,1) = 0.
-       micro%dust2cldrt    (k,i,1) = 0.
-       micro%dust1drzrt    (k,i,1) = 0.
-       micro%dust2drzrt    (k,i,1) = 0.
-      endif
-     endif
+     if(level==3) CALL zero_micro_budget_point (micro,k,i,1)
     enddo
     if(level==3 .and. iccnlev>=2)then
      micro%accpaero(i,1) = 0.
@@ -674,98 +401,7 @@ if ((iand(ibcon,8) .ne. 0) .and. (jdim .eq. 1)) then
      if(iaggr  >= 1) micro%pcpva(k,i,m3) = 0.
      if(igraup >= 1) micro%pcpvg(k,i,m3) = 0.
      if(ihail  >= 1) micro%pcpvh(k,i,m3) = 0.
-     if(level==3) then
-      if(imbudget>=1)then
-       micro%latheatvap      (k,i,m3) = 0.
-       micro%latheatfrz      (k,i,m3) = 0.
-       micro%latheatvapt     (k,i,m3) = 0.
-       micro%latheatfrzt     (k,i,m3) = 0.
-       micro%nuccldrt        (k,i,m3) = 0.
-       micro%nuccldct        (k,i,m3) = 0.
-       micro%nucicert        (k,i,m3) = 0.
-       micro%nucicect        (k,i,m3) = 0.
-       micro%vapliqt         (k,i,m3) = 0.
-       micro%vapicet         (k,i,m3) = 0.
-       micro%evapliqt        (k,i,m3) = 0.
-       micro%evapicet        (k,i,m3) = 0.
-       micro%melt2liqthermt  (k,i,m3) = 0.
-       micro%melt2raincolt   (k,i,m3) = 0.
-       micro%meltvapt        (k,i,m3) = 0.
-       micro%meltcolmeltt    (k,i,m3) = 0.
-       micro%freezvapt       (k,i,m3) = 0.
-       micro%freezcolmeltt   (k,i,m3) = 0.
-       micro%freezicenuct    (k,i,m3) = 0.
-       micro%cld2raint       (k,i,m3) = 0.
-       micro%cld2drizt       (k,i,m3) = 0.
-       micro%drz2raint       (k,i,m3) = 0.
-       micro%rimecldt        (k,i,m3) = 0.
-       micro%rimedrzt        (k,i,m3) = 0.
-       micro%rimeraint       (k,i,m3) = 0.
-       micro%aggrselfprist   (k,i,m3) = 0.
-       micro%aggrselfsnowt   (k,i,m3) = 0.
-       micro%aggrpsprist     (k,i,m3) = 0.
-       micro%aggrpssnowt     (k,i,m3) = 0.
-       micro%rainbreakupt    (k,i,m3) = 0.
-       micro%cldsiphmt       (k,i,m3) = 0.
-       micro%drzsiphmt       (k,i,m3) = 0.
-       micro%rainshedt       (k,i,m3) = 0.
-      endif
-      if(imbudget>=2)then
-       micro%inuchomrt     (k,i,m3) = 0.
-       micro%inuccontrt    (k,i,m3) = 0.
-       micro%inucifnrt     (k,i,m3) = 0.
-       micro%inuchazrt     (k,i,m3) = 0.
-       micro%inuchomct     (k,i,m3) = 0.
-       micro%inuccontct    (k,i,m3) = 0.
-       micro%inucifnct     (k,i,m3) = 0.
-       micro%inuchazct     (k,i,m3) = 0.
-       micro%vapcldt       (k,i,m3) = 0.
-       micro%vapraint      (k,i,m3) = 0.
-       micro%vapprist      (k,i,m3) = 0.
-       micro%vapsnowt      (k,i,m3) = 0.
-       micro%vapaggrt      (k,i,m3) = 0.
-       micro%vapgraut      (k,i,m3) = 0.
-       micro%vaphailt      (k,i,m3) = 0.
-       micro%vapdrizt      (k,i,m3) = 0.
-       micro%evapcldt      (k,i,m3) = 0.
-       micro%evapraint     (k,i,m3) = 0.
-       micro%evapprist     (k,i,m3) = 0.
-       micro%evapsnowt     (k,i,m3) = 0.
-       micro%evapaggrt     (k,i,m3) = 0.
-       micro%evapgraut     (k,i,m3) = 0.
-       micro%evaphailt     (k,i,m3) = 0.
-       micro%evapdrizt     (k,i,m3) = 0.
-       micro%meltpristhmt  (k,i,m3) = 0.
-       micro%meltsnowthmt  (k,i,m3) = 0.
-       micro%meltaggrthmt  (k,i,m3) = 0.
-       micro%meltgrauthmt  (k,i,m3) = 0.
-       micro%melthailthmt  (k,i,m3) = 0.
-       micro%meltpriscolt  (k,i,m3) = 0.
-       micro%meltsnowcolt  (k,i,m3) = 0.
-       micro%meltaggrcolt  (k,i,m3) = 0.
-       micro%meltgraucolt  (k,i,m3) = 0.
-       micro%melthailcolt  (k,i,m3) = 0.
-       micro%rimecldsnowt  (k,i,m3) = 0.
-       micro%rimecldaggrt  (k,i,m3) = 0.
-       micro%rimecldgraut  (k,i,m3) = 0.
-       micro%rimecldhailt  (k,i,m3) = 0.
-       micro%rimedrzsnowt  (k,i,m3) = 0.
-       micro%rimedrzaggrt  (k,i,m3) = 0.
-       micro%rimedrzgraut  (k,i,m3) = 0.
-       micro%rimedrzhailt  (k,i,m3) = 0.
-       micro%rimerainprist (k,i,m3) = 0.
-       micro%rimerainsnowt (k,i,m3) = 0.
-       micro%rimerainaggrt (k,i,m3) = 0.
-       micro%rimeraingraut (k,i,m3) = 0.
-       micro%rimerainhailt (k,i,m3) = 0.
-      endif
-      if(imbudget==3 .and. idust>=1)then
-       micro%dust1cldrt    (k,i,m3) = 0.
-       micro%dust2cldrt    (k,i,m3) = 0.
-       micro%dust1drzrt    (k,i,m3) = 0.
-       micro%dust2drzrt    (k,i,m3) = 0.
-      endif
-     endif
+     if(level==3) CALL zero_micro_budget_point (micro,k,i,m3)
     enddo
     if(level==3 .and. iccnlev>=2)then
      micro%accpaero(i,m3) = 0.
@@ -790,6 +426,201 @@ endif
 
 return
 END SUBROUTINE micro_bcond
+
+!##############################################################################
+Subroutine zero_micro_budget_point (micro,k,i,j)
+
+! Zero every allocated microphysics budget array (rates and run totals) at
+! one grid point. micro_bcond() calls it for the lateral-boundary columns,
+! which the microphysics never visits. Checking allocated() keeps it correct
+! for any combination of IMBUDGET, IMBUDGETACC, IDUST and ICCNLEV.
+
+use mem_micro
+
+implicit none
+
+type (micro_vars) :: micro
+integer :: k,i,j
+
+if (allocated(micro%latheatvapr)) micro%latheatvapr(k,i,j) = 0.
+if (allocated(micro%acclatheatvap)) micro%acclatheatvap(k,i,j) = 0.
+if (allocated(micro%latheatfrzr)) micro%latheatfrzr(k,i,j) = 0.
+if (allocated(micro%acclatheatfrz)) micro%acclatheatfrz(k,i,j) = 0.
+if (allocated(micro%nuccldrr)) micro%nuccldrr(k,i,j) = 0.
+if (allocated(micro%accnuccldr)) micro%accnuccldr(k,i,j) = 0.
+if (allocated(micro%nuccldcr)) micro%nuccldcr(k,i,j) = 0.
+if (allocated(micro%accnuccldc)) micro%accnuccldc(k,i,j) = 0.
+if (allocated(micro%nucicerr)) micro%nucicerr(k,i,j) = 0.
+if (allocated(micro%accnucicer)) micro%accnucicer(k,i,j) = 0.
+if (allocated(micro%nucicecr)) micro%nucicecr(k,i,j) = 0.
+if (allocated(micro%accnucicec)) micro%accnucicec(k,i,j) = 0.
+if (allocated(micro%vapliqr)) micro%vapliqr(k,i,j) = 0.
+if (allocated(micro%accvapliq)) micro%accvapliq(k,i,j) = 0.
+if (allocated(micro%vapicer)) micro%vapicer(k,i,j) = 0.
+if (allocated(micro%accvapice)) micro%accvapice(k,i,j) = 0.
+if (allocated(micro%evapliqr)) micro%evapliqr(k,i,j) = 0.
+if (allocated(micro%accevapliq)) micro%accevapliq(k,i,j) = 0.
+if (allocated(micro%evapicer)) micro%evapicer(k,i,j) = 0.
+if (allocated(micro%accevapice)) micro%accevapice(k,i,j) = 0.
+if (allocated(micro%melt2liqthermr)) micro%melt2liqthermr(k,i,j) = 0.
+if (allocated(micro%accmelt2liqtherm)) micro%accmelt2liqtherm(k,i,j) = 0.
+if (allocated(micro%melt2raincolr)) micro%melt2raincolr(k,i,j) = 0.
+if (allocated(micro%accmelt2raincol)) micro%accmelt2raincol(k,i,j) = 0.
+if (allocated(micro%meltvapr)) micro%meltvapr(k,i,j) = 0.
+if (allocated(micro%accmeltvap)) micro%accmeltvap(k,i,j) = 0.
+if (allocated(micro%meltcolmeltr)) micro%meltcolmeltr(k,i,j) = 0.
+if (allocated(micro%accmeltcolmelt)) micro%accmeltcolmelt(k,i,j) = 0.
+if (allocated(micro%freezvapr)) micro%freezvapr(k,i,j) = 0.
+if (allocated(micro%accfreezvap)) micro%accfreezvap(k,i,j) = 0.
+if (allocated(micro%freezcolmeltr)) micro%freezcolmeltr(k,i,j) = 0.
+if (allocated(micro%accfreezcolmelt)) micro%accfreezcolmelt(k,i,j) = 0.
+if (allocated(micro%freezicenucr)) micro%freezicenucr(k,i,j) = 0.
+if (allocated(micro%accfreezicenuc)) micro%accfreezicenuc(k,i,j) = 0.
+if (allocated(micro%cld2rainr)) micro%cld2rainr(k,i,j) = 0.
+if (allocated(micro%acccld2rain)) micro%acccld2rain(k,i,j) = 0.
+if (allocated(micro%cld2drizr)) micro%cld2drizr(k,i,j) = 0.
+if (allocated(micro%acccld2driz)) micro%acccld2driz(k,i,j) = 0.
+if (allocated(micro%drz2rainr)) micro%drz2rainr(k,i,j) = 0.
+if (allocated(micro%accdrz2rain)) micro%accdrz2rain(k,i,j) = 0.
+if (allocated(micro%rimecldr)) micro%rimecldr(k,i,j) = 0.
+if (allocated(micro%accrimecld)) micro%accrimecld(k,i,j) = 0.
+if (allocated(micro%rimedrzr)) micro%rimedrzr(k,i,j) = 0.
+if (allocated(micro%accrimedrz)) micro%accrimedrz(k,i,j) = 0.
+if (allocated(micro%rimerainr)) micro%rimerainr(k,i,j) = 0.
+if (allocated(micro%accrimerain)) micro%accrimerain(k,i,j) = 0.
+if (allocated(micro%aggrselfprisr)) micro%aggrselfprisr(k,i,j) = 0.
+if (allocated(micro%accaggrselfpris)) micro%accaggrselfpris(k,i,j) = 0.
+if (allocated(micro%aggrselfsnowr)) micro%aggrselfsnowr(k,i,j) = 0.
+if (allocated(micro%accaggrselfsnow)) micro%accaggrselfsnow(k,i,j) = 0.
+if (allocated(micro%aggrpsprisr)) micro%aggrpsprisr(k,i,j) = 0.
+if (allocated(micro%accaggrpspris)) micro%accaggrpspris(k,i,j) = 0.
+if (allocated(micro%aggrpssnowr)) micro%aggrpssnowr(k,i,j) = 0.
+if (allocated(micro%accaggrpssnow)) micro%accaggrpssnow(k,i,j) = 0.
+if (allocated(micro%rainbreakupr)) micro%rainbreakupr(k,i,j) = 0.
+if (allocated(micro%accrainbreakup)) micro%accrainbreakup(k,i,j) = 0.
+if (allocated(micro%cldsiphmr)) micro%cldsiphmr(k,i,j) = 0.
+if (allocated(micro%acccldsiphm)) micro%acccldsiphm(k,i,j) = 0.
+if (allocated(micro%drzsiphmr)) micro%drzsiphmr(k,i,j) = 0.
+if (allocated(micro%accdrzsiphm)) micro%accdrzsiphm(k,i,j) = 0.
+if (allocated(micro%rainshedr)) micro%rainshedr(k,i,j) = 0.
+if (allocated(micro%accrainshed)) micro%accrainshed(k,i,j) = 0.
+if (allocated(micro%inuchomrr)) micro%inuchomrr(k,i,j) = 0.
+if (allocated(micro%accinuchomr)) micro%accinuchomr(k,i,j) = 0.
+if (allocated(micro%inuccontrr)) micro%inuccontrr(k,i,j) = 0.
+if (allocated(micro%accinuccontr)) micro%accinuccontr(k,i,j) = 0.
+if (allocated(micro%inucifnrr)) micro%inucifnrr(k,i,j) = 0.
+if (allocated(micro%accinucifnr)) micro%accinucifnr(k,i,j) = 0.
+if (allocated(micro%inuchazrr)) micro%inuchazrr(k,i,j) = 0.
+if (allocated(micro%accinuchazr)) micro%accinuchazr(k,i,j) = 0.
+if (allocated(micro%inuchomcr)) micro%inuchomcr(k,i,j) = 0.
+if (allocated(micro%accinuchomc)) micro%accinuchomc(k,i,j) = 0.
+if (allocated(micro%inuccontcr)) micro%inuccontcr(k,i,j) = 0.
+if (allocated(micro%accinuccontc)) micro%accinuccontc(k,i,j) = 0.
+if (allocated(micro%inucifncr)) micro%inucifncr(k,i,j) = 0.
+if (allocated(micro%accinucifnc)) micro%accinucifnc(k,i,j) = 0.
+if (allocated(micro%inuchazcr)) micro%inuchazcr(k,i,j) = 0.
+if (allocated(micro%accinuchazc)) micro%accinuchazc(k,i,j) = 0.
+if (allocated(micro%vapcldr)) micro%vapcldr(k,i,j) = 0.
+if (allocated(micro%accvapcld)) micro%accvapcld(k,i,j) = 0.
+if (allocated(micro%vaprainr)) micro%vaprainr(k,i,j) = 0.
+if (allocated(micro%accvaprain)) micro%accvaprain(k,i,j) = 0.
+if (allocated(micro%vapprisr)) micro%vapprisr(k,i,j) = 0.
+if (allocated(micro%accvappris)) micro%accvappris(k,i,j) = 0.
+if (allocated(micro%vapsnowr)) micro%vapsnowr(k,i,j) = 0.
+if (allocated(micro%accvapsnow)) micro%accvapsnow(k,i,j) = 0.
+if (allocated(micro%vapaggrr)) micro%vapaggrr(k,i,j) = 0.
+if (allocated(micro%accvapaggr)) micro%accvapaggr(k,i,j) = 0.
+if (allocated(micro%vapgraur)) micro%vapgraur(k,i,j) = 0.
+if (allocated(micro%accvapgrau)) micro%accvapgrau(k,i,j) = 0.
+if (allocated(micro%vaphailr)) micro%vaphailr(k,i,j) = 0.
+if (allocated(micro%accvaphail)) micro%accvaphail(k,i,j) = 0.
+if (allocated(micro%vapdrizr)) micro%vapdrizr(k,i,j) = 0.
+if (allocated(micro%accvapdriz)) micro%accvapdriz(k,i,j) = 0.
+if (allocated(micro%evapcldr)) micro%evapcldr(k,i,j) = 0.
+if (allocated(micro%accevapcld)) micro%accevapcld(k,i,j) = 0.
+if (allocated(micro%evaprainr)) micro%evaprainr(k,i,j) = 0.
+if (allocated(micro%accevaprain)) micro%accevaprain(k,i,j) = 0.
+if (allocated(micro%evapprisr)) micro%evapprisr(k,i,j) = 0.
+if (allocated(micro%accevappris)) micro%accevappris(k,i,j) = 0.
+if (allocated(micro%evapsnowr)) micro%evapsnowr(k,i,j) = 0.
+if (allocated(micro%accevapsnow)) micro%accevapsnow(k,i,j) = 0.
+if (allocated(micro%evapaggrr)) micro%evapaggrr(k,i,j) = 0.
+if (allocated(micro%accevapaggr)) micro%accevapaggr(k,i,j) = 0.
+if (allocated(micro%evapgraur)) micro%evapgraur(k,i,j) = 0.
+if (allocated(micro%accevapgrau)) micro%accevapgrau(k,i,j) = 0.
+if (allocated(micro%evaphailr)) micro%evaphailr(k,i,j) = 0.
+if (allocated(micro%accevaphail)) micro%accevaphail(k,i,j) = 0.
+if (allocated(micro%evapdrizr)) micro%evapdrizr(k,i,j) = 0.
+if (allocated(micro%accevapdriz)) micro%accevapdriz(k,i,j) = 0.
+if (allocated(micro%meltpristhmr)) micro%meltpristhmr(k,i,j) = 0.
+if (allocated(micro%accmeltpristhm)) micro%accmeltpristhm(k,i,j) = 0.
+if (allocated(micro%meltsnowthmr)) micro%meltsnowthmr(k,i,j) = 0.
+if (allocated(micro%accmeltsnowthm)) micro%accmeltsnowthm(k,i,j) = 0.
+if (allocated(micro%meltaggrthmr)) micro%meltaggrthmr(k,i,j) = 0.
+if (allocated(micro%accmeltaggrthm)) micro%accmeltaggrthm(k,i,j) = 0.
+if (allocated(micro%meltgrauthmr)) micro%meltgrauthmr(k,i,j) = 0.
+if (allocated(micro%accmeltgrauthm)) micro%accmeltgrauthm(k,i,j) = 0.
+if (allocated(micro%melthailthmr)) micro%melthailthmr(k,i,j) = 0.
+if (allocated(micro%accmelthailthm)) micro%accmelthailthm(k,i,j) = 0.
+if (allocated(micro%meltpriscolr)) micro%meltpriscolr(k,i,j) = 0.
+if (allocated(micro%accmeltpriscol)) micro%accmeltpriscol(k,i,j) = 0.
+if (allocated(micro%meltsnowcolr)) micro%meltsnowcolr(k,i,j) = 0.
+if (allocated(micro%accmeltsnowcol)) micro%accmeltsnowcol(k,i,j) = 0.
+if (allocated(micro%meltaggrcolr)) micro%meltaggrcolr(k,i,j) = 0.
+if (allocated(micro%accmeltaggrcol)) micro%accmeltaggrcol(k,i,j) = 0.
+if (allocated(micro%meltgraucolr)) micro%meltgraucolr(k,i,j) = 0.
+if (allocated(micro%accmeltgraucol)) micro%accmeltgraucol(k,i,j) = 0.
+if (allocated(micro%melthailcolr)) micro%melthailcolr(k,i,j) = 0.
+if (allocated(micro%accmelthailcol)) micro%accmelthailcol(k,i,j) = 0.
+if (allocated(micro%rimecldsnowr)) micro%rimecldsnowr(k,i,j) = 0.
+if (allocated(micro%accrimecldsnow)) micro%accrimecldsnow(k,i,j) = 0.
+if (allocated(micro%rimecldaggrr)) micro%rimecldaggrr(k,i,j) = 0.
+if (allocated(micro%accrimecldaggr)) micro%accrimecldaggr(k,i,j) = 0.
+if (allocated(micro%rimecldgraur)) micro%rimecldgraur(k,i,j) = 0.
+if (allocated(micro%accrimecldgrau)) micro%accrimecldgrau(k,i,j) = 0.
+if (allocated(micro%rimecldhailr)) micro%rimecldhailr(k,i,j) = 0.
+if (allocated(micro%accrimecldhail)) micro%accrimecldhail(k,i,j) = 0.
+if (allocated(micro%rimedrzsnowr)) micro%rimedrzsnowr(k,i,j) = 0.
+if (allocated(micro%accrimedrzsnow)) micro%accrimedrzsnow(k,i,j) = 0.
+if (allocated(micro%rimedrzaggrr)) micro%rimedrzaggrr(k,i,j) = 0.
+if (allocated(micro%accrimedrzaggr)) micro%accrimedrzaggr(k,i,j) = 0.
+if (allocated(micro%rimedrzgraur)) micro%rimedrzgraur(k,i,j) = 0.
+if (allocated(micro%accrimedrzgrau)) micro%accrimedrzgrau(k,i,j) = 0.
+if (allocated(micro%rimedrzhailr)) micro%rimedrzhailr(k,i,j) = 0.
+if (allocated(micro%accrimedrzhail)) micro%accrimedrzhail(k,i,j) = 0.
+if (allocated(micro%rimerainprisr)) micro%rimerainprisr(k,i,j) = 0.
+if (allocated(micro%accrimerainpris)) micro%accrimerainpris(k,i,j) = 0.
+if (allocated(micro%rimerainsnowr)) micro%rimerainsnowr(k,i,j) = 0.
+if (allocated(micro%accrimerainsnow)) micro%accrimerainsnow(k,i,j) = 0.
+if (allocated(micro%rimerainaggrr)) micro%rimerainaggrr(k,i,j) = 0.
+if (allocated(micro%accrimerainaggr)) micro%accrimerainaggr(k,i,j) = 0.
+if (allocated(micro%rimeraingraur)) micro%rimeraingraur(k,i,j) = 0.
+if (allocated(micro%accrimeraingrau)) micro%accrimeraingrau(k,i,j) = 0.
+if (allocated(micro%rimerainhailr)) micro%rimerainhailr(k,i,j) = 0.
+if (allocated(micro%accrimerainhail)) micro%accrimerainhail(k,i,j) = 0.
+if (allocated(micro%dust1cldrr)) micro%dust1cldrr(k,i,j) = 0.
+if (allocated(micro%accdust1cldr)) micro%accdust1cldr(k,i,j) = 0.
+if (allocated(micro%dust2cldrr)) micro%dust2cldrr(k,i,j) = 0.
+if (allocated(micro%accdust2cldr)) micro%accdust2cldr(k,i,j) = 0.
+if (allocated(micro%dust1drzrr)) micro%dust1drzrr(k,i,j) = 0.
+if (allocated(micro%accdust1drzr)) micro%accdust1drzr(k,i,j) = 0.
+if (allocated(micro%dust2drzrr)) micro%dust2drzrr(k,i,j) = 0.
+if (allocated(micro%accdust2drzr)) micro%accdust2drzr(k,i,j) = 0.
+if (allocated(micro%regen1cldrr)) micro%regen1cldrr(k,i,j) = 0.
+if (allocated(micro%accregen1cldr)) micro%accregen1cldr(k,i,j) = 0.
+if (allocated(micro%regen2cldrr)) micro%regen2cldrr(k,i,j) = 0.
+if (allocated(micro%accregen2cldr)) micro%accregen2cldr(k,i,j) = 0.
+if (allocated(micro%regen1drzrr)) micro%regen1drzrr(k,i,j) = 0.
+if (allocated(micro%accregen1drzr)) micro%accregen1drzr(k,i,j) = 0.
+if (allocated(micro%regen2drzrr)) micro%regen2drzrr(k,i,j) = 0.
+if (allocated(micro%accregen2drzr)) micro%accregen2drzr(k,i,j) = 0.
+if (allocated(micro%aggregater)) micro%aggregater(k,i,j) = 0.
+if (allocated(micro%accaggregate)) micro%accaggregate(k,i,j) = 0.
+if (allocated(micro%melticer)) micro%melticer(k,i,j) = 0.
+if (allocated(micro%accmeltice)) micro%accmeltice(k,i,j) = 0.
+
+return
+END SUBROUTINE zero_micro_budget_point
 
 !##############################################################################
 Subroutine leaf_bcond (m2,m3,mzg,mzs,npat,leaf,ibcon)

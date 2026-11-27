@@ -280,7 +280,7 @@ if(jnmb(8) .eq. 0) then
    enxfer(k,1,1) = enxfer(k,1,1) + un1 - un2cc * dn0i(k)
    enxfer(k,1,2) = enxfer(k,1,2) + un2cc * dn0i(k)
 
-   if(imbudget>=1) xcld2raint_tmp(k) = um12 * budget_scalet
+   if(imbudget>=1) xcld2rain_tmp(k) = um12 * budget_scalet
 endif
 
 if(jnmb(8) .ne. 0) then
@@ -318,9 +318,9 @@ if(jnmb(8) .ne. 0) then
    enxfer(k,8,2) = enxfer(k,8,2) + (un3dd + un2cd) * dn0i(k)
 
    if(imbudget>=1)then
-     xcld2raint_tmp(k) = um12 * budget_scalet
-     xcld2drizt_tmp(k) = um18 * budget_scalet
-     xdrz2raint_tmp(k) = um82 * budget_scalet
+     xcld2rain_tmp(k) = um12 * budget_scalet
+     xcld2driz_tmp(k) = um18 * budget_scalet
+     xdrz2rain_tmp(k) = um82 * budget_scalet
    endif
 endif
 
@@ -520,8 +520,8 @@ endif
    rxfer(k,jcat,3)  = rxfer(k,jcat,3) + rsip
    qrxfer(k,jcat,3) = qrxfer(k,jcat,3) + qrsip
    if(imbudget>=1)then
-     if(jcat==1) xcldsiphmt_tmp(k) = xcldsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
-     if(jcat==8) xdrzsiphmt_tmp(k) = xdrzsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
+     if(jcat==1) xcldsiphm_tmp(k) = xcldsiphm_tmp(k) + sip * dn0i(k) * budget_scalent
+     if(jcat==8) xdrzsiphm_tmp(k) = xdrzsiphm_tmp(k) + sip * dn0i(k) * budget_scalent
    endif
  endif
 
@@ -544,20 +544,20 @@ endif
  ccat=mcatc(lcat)
 
  if(jcat==1)then
-   if(imbudget>=1) xrimecldt_tmp(k) = xrimecldt_tmp(k) + umcld * budget_scalet
+   if(imbudget>=1) xrimecld_tmp(k) = xrimecld_tmp(k) + umcld * budget_scalet
    if(imbudget>=2)then
-     if(lcat.eq.4) xrimecldsnowt_tmp(k) = umcld * budget_scalet
-     if(lcat.eq.5) xrimecldaggrt_tmp(k) = umcld * budget_scalet
-     if(lcat.eq.6) xrimecldgraut_tmp(k) = umcld * budget_scalet
-     if(lcat.eq.7) xrimecldhailt_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.4) xrimecldsnow_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.5) xrimecldaggr_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.6) xrimecldgrau_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.7) xrimecldhail_tmp(k) = umcld * budget_scalet
    endif
  elseif(jcat==8)then
-   if(imbudget>=1) xrimedrzt_tmp(k) = xrimedrzt_tmp(k) + umcld * budget_scalet
+   if(imbudget>=1) xrimedrz_tmp(k) = xrimedrz_tmp(k) + umcld * budget_scalet
    if(imbudget>=2)then
-     if(lcat.eq.4) xrimedrzsnowt_tmp(k) = umcld * budget_scalet
-     if(lcat.eq.5) xrimedrzaggrt_tmp(k) = umcld * budget_scalet
-     if(lcat.eq.6) xrimedrzgraut_tmp(k) = umcld * budget_scalet
-     if(lcat.eq.7) xrimedrzhailt_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.4) xrimedrzsnow_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.5) xrimedrzaggr_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.6) xrimedrzgrau_tmp(k) = umcld * budget_scalet
+     if(lcat.eq.7) xrimedrzhail_tmp(k) = umcld * budget_scalet
    endif
  endif
 
@@ -815,7 +815,7 @@ if(rx(k,mx) .ge. rxmin) then
 
    ! Raindrop breakup number increase
    if(imbudget>=1 .and. mx == 2 .and. eff(k,mc1) < 0.0) then
-     xrainbreakupt(k) = xrainbreakupt(k)-(min(0.5*cx(k,mx),colnum)*budget_scalent)
+     xrainbreakup(k) = xrainbreakup(k)-(min(0.5*cx(k,mx),colnum)*budget_scalent)
    endif
 endif
 enddo
@@ -849,8 +849,8 @@ if(rx(k,mx) .ge. rxmin) then
    qrxfer(k,mx,mz) = qrxfer(k,mx,mz) + colamt * qx(k,mx)
 
    if(imbudget>=1)then
-    if(mx.eq.3) xaggrselfprist_tmp(k) = colamt * budget_scalet
-    if(mx.eq.4) xaggrselfsnowt_tmp(k) = colamt * budget_scalet
+    if(mx.eq.3) xaggrselfpris_tmp(k) = colamt * budget_scalet
+    if(mx.eq.4) xaggrselfsnow_tmp(k) = colamt * budget_scalet
    endif
 
    if (jnmb(mz) >= 5) then
@@ -911,8 +911,8 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
    qrxfer(k,my,mz) = qrxfer(k,my,mz) + rcy * qx(k,my)
 
    if(imbudget>=1)then
-     xaggrpsprist_tmp(k) = rcx * budget_scalet
-     xaggrpssnowt_tmp(k) = rcy * budget_scalet
+     xaggrpspris_tmp(k) = rcx * budget_scalet
+     xaggrpssnow_tmp(k) = rcy * budget_scalet
    endif
 
    tabvaln  &
@@ -1095,8 +1095,8 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
       rxfer(k,mx,3) = rxfer(k,mx,3) + rsip
       qrxfer(k,mx,3) = qrxfer(k,mx,3) + qrsip
       if(imbudget>=1)then
-        if(mx==1) xcldsiphmt_tmp(k) = xcldsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
-        if(mx==8) xdrzsiphmt_tmp(k) = xdrzsiphmt_tmp(k) + sip * dn0i(k) * budget_scalent
+        if(mx==1) xcldsiphm_tmp(k) = xcldsiphm_tmp(k) + sip * dn0i(k) * budget_scalent
+        if(mx==8) xdrzsiphm_tmp(k) = xdrzsiphm_tmp(k) + sip * dn0i(k) * budget_scalent
       endif
    endif
 
@@ -1111,20 +1111,20 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
    xtoz = min(rcx,rfinlz)
 
    if(mx==1)then
-     if(imbudget>=1) xrimecldt_tmp(k) = xrimecldt_tmp(k) + rcx * budget_scalet
+     if(imbudget>=1) xrimecld_tmp(k) = xrimecld_tmp(k) + rcx * budget_scalet
      if(imbudget>=2) then
-       if(my.eq.4) xrimecldsnowt_tmp(k) = rcx * budget_scalet
-       if(my.eq.5) xrimecldaggrt_tmp(k) = rcx * budget_scalet
-       if(my.eq.6) xrimecldgraut_tmp(k) = rcx * budget_scalet
-       if(my.eq.7) xrimecldhailt_tmp(k) = rcx * budget_scalet
+       if(my.eq.4) xrimecldsnow_tmp(k) = rcx * budget_scalet
+       if(my.eq.5) xrimecldaggr_tmp(k) = rcx * budget_scalet
+       if(my.eq.6) xrimecldgrau_tmp(k) = rcx * budget_scalet
+       if(my.eq.7) xrimecldhail_tmp(k) = rcx * budget_scalet
      endif
    elseif(mx==8)then
-     if(imbudget>=1) xrimedrzt_tmp(k) = xrimedrzt_tmp(k) + rcx * budget_scalet
+     if(imbudget>=1) xrimedrz_tmp(k) = xrimedrz_tmp(k) + rcx * budget_scalet
      if(imbudget>=2) then
-       if(my.eq.4) xrimedrzsnowt_tmp(k) = rcx * budget_scalet
-       if(my.eq.5) xrimedrzaggrt_tmp(k) = rcx * budget_scalet
-       if(my.eq.6) xrimedrzgraut_tmp(k) = rcx * budget_scalet
-       if(my.eq.7) xrimedrzhailt_tmp(k) = rcx * budget_scalet
+       if(my.eq.4) xrimedrzsnow_tmp(k) = rcx * budget_scalet
+       if(my.eq.5) xrimedrzaggr_tmp(k) = rcx * budget_scalet
+       if(my.eq.6) xrimedrzgrau_tmp(k) = rcx * budget_scalet
+       if(my.eq.7) xrimedrzhail_tmp(k) = rcx * budget_scalet
      endif
    endif
 
@@ -1255,16 +1255,16 @@ do k = k1,k2
       if (jnmb(mx) >= 5)  &
          enxfer(k,my,my) = enxfer(k,my,my) + colnumy
 
-      ! xmelt2raincolt could be overestimated since it cannot undergo the
+      ! xmelt2raincol could be overestimated since it cannot undergo the
       ! possible "colxfers" limiter adjustment. The individual collisional
       ! melting variables below do undergo the adjustment if needed.
-      if(imbudget>=1) xmelt2raincolt(k) = xmelt2raincolt(k) + rcy * budget_scalet
+      if(imbudget>=1) xmelt2raincol(k) = xmelt2raincol(k) + rcy * budget_scalet
       if(imbudget>=2)then
-        if(my==3) xmeltpriscolt_tmp(k) = rcy * budget_scalet
-        if(my==4) xmeltsnowcolt_tmp(k) = rcy * budget_scalet
-        if(my==5) xmeltaggrcolt_tmp(k) = rcy * budget_scalet
-        if(my==6) xmeltgraucolt_tmp(k) = rcy * budget_scalet
-        if(my==7) xmelthailcolt_tmp(k) = rcy * budget_scalet
+        if(my==3) xmeltpriscol_tmp(k) = rcy * budget_scalet
+        if(my==4) xmeltsnowcol_tmp(k) = rcy * budget_scalet
+        if(my==5) xmeltaggrcol_tmp(k) = rcy * budget_scalet
+        if(my==6) xmeltgraucol_tmp(k) = rcy * budget_scalet
+        if(my==7) xmelthailcol_tmp(k) = rcy * budget_scalet
       endif
 
    else
@@ -1369,13 +1369,13 @@ do k = k1,k2
       endif !end of my >= 4 and my < 7
       33 continue
 
-      if(imbudget>=1) xrimeraint_tmp(k) = xrimeraint_tmp(k) + rcx * budget_scalet
+      if(imbudget>=1) xrimerain_tmp(k) = xrimerain_tmp(k) + rcx * budget_scalet
       if(imbudget>=2)then
-        if(my==3) xrimerainprist_tmp(k) = rcx * budget_scalet
-        if(my==4) xrimerainsnowt_tmp(k) = rcx * budget_scalet
-        if(my==5) xrimerainaggrt_tmp(k) = rcx * budget_scalet
-        if(my==6) xrimeraingraut_tmp(k) = rcx * budget_scalet
-        if(my==7) xrimerainhailt_tmp(k) = rcx * budget_scalet
+        if(my==3) xrimerainpris_tmp(k) = rcx * budget_scalet
+        if(my==4) xrimerainsnow_tmp(k) = rcx * budget_scalet
+        if(my==5) xrimerainaggr_tmp(k) = rcx * budget_scalet
+        if(my==6) xrimeraingrau_tmp(k) = rcx * budget_scalet
+        if(my==7) xrimerainhail_tmp(k) = rcx * budget_scalet
       endif
 
       rxfer(k,mx,mz) = rxfer(k,mx,mz) + xtoz !from rain to cat z
@@ -1533,74 +1533,74 @@ do lcat = 1,8
          !Adjustment for CLOUD transfers due to collision-coalescence
          if(lcat==1)then
            if(imbudget>=1)then
-             xcld2drizt(k) = xcld2drizt(k) + xcld2drizt_tmp(k) * rloss(k)
-             xcld2raint(k) = xcld2raint(k) + xcld2raint_tmp(k) * rloss(k)
-             xrimecldt(k)  = xrimecldt(k)  + xrimecldt_tmp(k)  * rloss(k)
-             xcldsiphmt(k) = xcldsiphmt(k) + xcldsiphmt_tmp(k) * enloss(k)
+             xcld2driz(k) = xcld2driz(k) + xcld2driz_tmp(k) * rloss(k)
+             xcld2rain(k) = xcld2rain(k) + xcld2rain_tmp(k) * rloss(k)
+             xrimecld(k)  = xrimecld(k)  + xrimecld_tmp(k)  * rloss(k)
+             xcldsiphm(k) = xcldsiphm(k) + xcldsiphm_tmp(k) * enloss(k)
            endif
            if(imbudget>=2)then
-             xrimecldsnowt(k)  = xrimecldsnowt(k) + xrimecldsnowt_tmp(k) * rloss(k)
-             xrimecldaggrt(k)  = xrimecldaggrt(k) + xrimecldaggrt_tmp(k) * rloss(k)
-             xrimecldgraut(k)  = xrimecldgraut(k) + xrimecldgraut_tmp(k) * rloss(k)
-             xrimecldhailt(k)  = xrimecldhailt(k) + xrimecldhailt_tmp(k) * rloss(k)
+             xrimecldsnow(k)  = xrimecldsnow(k) + xrimecldsnow_tmp(k) * rloss(k)
+             xrimecldaggr(k)  = xrimecldaggr(k) + xrimecldaggr_tmp(k) * rloss(k)
+             xrimecldgrau(k)  = xrimecldgrau(k) + xrimecldgrau_tmp(k) * rloss(k)
+             xrimecldhail(k)  = xrimecldhail(k) + xrimecldhail_tmp(k) * rloss(k)
            endif
          !Adjustment for DRIZZLE transfers due to collision-coalescence
          elseif(lcat==8)then
            if(imbudget>=1)then
-             xdrz2raint(k) = xdrz2raint(k) + xdrz2raint_tmp(k) * rloss(k)
-             xrimedrzt(k)  = xrimedrzt(k)  + xrimedrzt_tmp(k)  * rloss(k)
-             xdrzsiphmt(k) = xdrzsiphmt(k) + xdrzsiphmt_tmp(k) * enloss(k)
+             xdrz2rain(k) = xdrz2rain(k) + xdrz2rain_tmp(k) * rloss(k)
+             xrimedrz(k)  = xrimedrz(k)  + xrimedrz_tmp(k)  * rloss(k)
+             xdrzsiphm(k) = xdrzsiphm(k) + xdrzsiphm_tmp(k) * enloss(k)
            endif
            if(imbudget>=2)then
-             xrimedrzsnowt(k)  = xrimedrzsnowt(k) + xrimedrzsnowt_tmp(k) * rloss(k)
-             xrimedrzaggrt(k)  = xrimedrzaggrt(k) + xrimedrzaggrt_tmp(k) * rloss(k)
-             xrimedrzgraut(k)  = xrimedrzgraut(k) + xrimedrzgraut_tmp(k) * rloss(k)
-             xrimedrzhailt(k)  = xrimedrzhailt(k) + xrimedrzhailt_tmp(k) * rloss(k)
+             xrimedrzsnow(k)  = xrimedrzsnow(k) + xrimedrzsnow_tmp(k) * rloss(k)
+             xrimedrzaggr(k)  = xrimedrzaggr(k) + xrimedrzaggr_tmp(k) * rloss(k)
+             xrimedrzgrau(k)  = xrimedrzgrau(k) + xrimedrzgrau_tmp(k) * rloss(k)
+             xrimedrzhail(k)  = xrimedrzhail(k) + xrimedrzhail_tmp(k) * rloss(k)
            endif
          !Adjustment for RAIN transfers due to collision-coalescence
          elseif(lcat==2)then
            if(imbudget>=1)then
-             xrimeraint(k) = xrimeraint(k) + xrimeraint_tmp(k) * rloss(k)
+             xrimerain(k) = xrimerain(k) + xrimerain_tmp(k) * rloss(k)
            endif
            if(imbudget>=2)then
-             xrimerainprist(k) = xrimerainprist(k) + xrimerainprist_tmp(k) * rloss(k)
-             xrimerainsnowt(k) = xrimerainsnowt(k) + xrimerainsnowt_tmp(k) * rloss(k)
-             xrimerainaggrt(k) = xrimerainaggrt(k) + xrimerainaggrt_tmp(k) * rloss(k)
-             xrimeraingraut(k) = xrimeraingraut(k) + xrimeraingraut_tmp(k) * rloss(k)
-             xrimerainhailt(k) = xrimerainhailt(k) + xrimerainhailt_tmp(k) * rloss(k)
+             xrimerainpris(k) = xrimerainpris(k) + xrimerainpris_tmp(k) * rloss(k)
+             xrimerainsnow(k) = xrimerainsnow(k) + xrimerainsnow_tmp(k) * rloss(k)
+             xrimerainaggr(k) = xrimerainaggr(k) + xrimerainaggr_tmp(k) * rloss(k)
+             xrimeraingrau(k) = xrimeraingrau(k) + xrimeraingrau_tmp(k) * rloss(k)
+             xrimerainhail(k) = xrimerainhail(k) + xrimerainhail_tmp(k) * rloss(k)
            endif
          !Adjustment for PRISTINE ICE xfers
          elseif(lcat==3)then
            if(imbudget>=1)then
-             xaggrselfprist(k) = xaggrselfprist(k) + xaggrselfprist_tmp(k) * rloss(k)
-             xaggrpsprist(k)   = xaggrpsprist(k)   + xaggrpsprist_tmp(k)   * rloss(k)
+             xaggrselfpris(k) = xaggrselfpris(k) + xaggrselfpris_tmp(k) * rloss(k)
+             xaggrpspris(k)   = xaggrpspris(k)   + xaggrpspris_tmp(k)   * rloss(k)
            endif
            if(imbudget>=2)then
-             xmeltpriscolt(k)  = xmeltpriscolt(k)  + xmeltpriscolt_tmp(k)  * rloss(k)
+             xmeltpriscol(k)  = xmeltpriscol(k)  + xmeltpriscol_tmp(k)  * rloss(k)
            endif
          !Adjustment for SNOW xfers
          elseif(lcat==4)then
            if(imbudget>=1)then
-             xaggrselfsnowt(k) = xaggrselfsnowt(k) + xaggrselfsnowt_tmp(k) * rloss(k)
-             xaggrpssnowt(k)   = xaggrpssnowt(k)   + xaggrpssnowt_tmp(k)   * rloss(k)
+             xaggrselfsnow(k) = xaggrselfsnow(k) + xaggrselfsnow_tmp(k) * rloss(k)
+             xaggrpssnow(k)   = xaggrpssnow(k)   + xaggrpssnow_tmp(k)   * rloss(k)
            endif
            if(imbudget>=2)then
-             xmeltsnowcolt(k)  = xmeltsnowcolt(k)  + xmeltsnowcolt_tmp(k)  * rloss(k)
+             xmeltsnowcol(k)  = xmeltsnowcol(k)  + xmeltsnowcol_tmp(k)  * rloss(k)
            endif
          !Adjustment for AGGREGATE xfers
          elseif(lcat==5)then
            if(imbudget>=2)then
-             xmeltaggrcolt(k)  = xmeltaggrcolt(k)  + xmeltaggrcolt_tmp(k)  * rloss(k)
+             xmeltaggrcol(k)  = xmeltaggrcol(k)  + xmeltaggrcol_tmp(k)  * rloss(k)
            endif
          !Adjustment for GRAUPEL xfers
          elseif(lcat==6)then
            if(imbudget>=2)then
-             xmeltgraucolt(k)  = xmeltgraucolt(k)  + xmeltgraucolt_tmp(k)  * rloss(k)
+             xmeltgraucol(k)  = xmeltgraucol(k)  + xmeltgraucol_tmp(k)  * rloss(k)
            endif
          !Adjustment for HAIL xfers
          elseif(lcat==7)then
            if(imbudget>=2)then
-             xmelthailcolt(k)  = xmelthailcolt(k)  + xmelthailcolt_tmp(k)  * rloss(k)
+             xmelthailcol(k)  = xmelthailcol(k)  + xmelthailcol_tmp(k)  * rloss(k)
            endif
          endif ! if LCAT
 

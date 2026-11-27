@@ -154,73 +154,73 @@ elseif(trim(varn)=='REGEN_AERO2_NP')then
 a = anint(a*t_aeroc)/t_aeroc
 !
 !Level-1 mass process rates
-elseif(trim(varn)=='NUCCLDRT')then
+elseif(trim(varn)=='ACCNUCCLDR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='NUCCLDCT')then
+elseif(trim(varn)=='ACCNUCCLDC')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='NUCICERT')then
+elseif(trim(varn)=='ACCNUCICER')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='NUCICECT')then
+elseif(trim(varn)=='ACCNUCICEC')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='VAPLIQT')then
+elseif(trim(varn)=='ACCVAPLIQ')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPICET')then
+elseif(trim(varn)=='ACCVAPICE')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPLIQT')then
+elseif(trim(varn)=='ACCEVAPLIQ')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPICET')then
+elseif(trim(varn)=='ACCEVAPICE')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELT2LIQTHERMT')then
+elseif(trim(varn)=='ACCMELT2LIQTHERM')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELT2RAINCOLT')then
+elseif(trim(varn)=='ACCMELT2RAINCOL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTVAPT')then
+elseif(trim(varn)=='ACCMELTVAP')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTCOLMELTT')then
+elseif(trim(varn)=='ACCMELTCOLMELT')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='FREEZVAPT')then
+elseif(trim(varn)=='ACCFREEZVAP')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='FREEZCOLMELTT')then
+elseif(trim(varn)=='ACCFREEZCOLMELT')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='FREEZICENUCT')then
+elseif(trim(varn)=='ACCFREEZICENUC')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='CLD2RAINT')then
+elseif(trim(varn)=='ACCCLD2RAIN')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='CLD2DRIZT')then
+elseif(trim(varn)=='ACCCLD2DRIZ')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='DRZ2RAINT')then
+elseif(trim(varn)=='ACCDRZ2RAIN')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMECLDT')then
+elseif(trim(varn)=='ACCRIMECLD')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMEDRZT')then
+elseif(trim(varn)=='ACCRIMEDRZ')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMERAINT')then
+elseif(trim(varn)=='ACCRIMERAIN')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='AGGRSELFPRIST')then
+elseif(trim(varn)=='ACCAGGRSELFPRIS')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='AGGRSELFSNOWT')then
+elseif(trim(varn)=='ACCAGGRSELFSNOW')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='AGGRPSPRIST')then
+elseif(trim(varn)=='ACCAGGRPSPRIS')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='AGGRPSSNOWT')then
+elseif(trim(varn)=='ACCAGGRPSSNOW')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RAINBREAKUPT')then
+elseif(trim(varn)=='ACCRAINBREAKUP')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='CLDSIPHMT')then
+elseif(trim(varn)=='ACCCLDSIPHM')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='DRZSIPHMT')then
+elseif(trim(varn)=='ACCDRZSIPHM')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='RAINSHEDT')then
+elseif(trim(varn)=='ACCRAINSHED')then
 a = anint(a*t_mbudc)/t_mbudc
 !
 !WP & Temperature process rates
-elseif(trim(varn)=='LATHEATVAPT')then
+elseif(trim(varn)=='ACCLATHEATVAP')then
 a = anint(a*1e5)/1e5
-elseif(trim(varn)=='LATHEATFRZT')then
+elseif(trim(varn)=='ACCLATHEATFRZ')then
 a = anint(a*1e5)/1e5
-elseif(trim(varn)=='LATHEATVAP')then
+elseif(trim(varn)=='LATHEATVAPR')then
 a = anint(a*1e5)/1e5
-elseif(trim(varn)=='LATHEATFRZ')then
+elseif(trim(varn)=='LATHEATFRZR')then
 a = anint(a*1e5)/1e5
 elseif(trim(varn)=='WP_BUOY_THETA')then
 a = anint(a*1e4)/1e4
@@ -230,99 +230,99 @@ elseif(trim(varn)=='WP_ADVDIF')then
 a = anint(a*1e4)/1e4
 !
 !Level-2 mass process rates
-elseif(trim(varn)=='INUCHOMRT')then
+elseif(trim(varn)=='ACCINUCHOMR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='INUCHOMCT')then
+elseif(trim(varn)=='ACCINUCHOMC')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='INUCCONTRT')then
+elseif(trim(varn)=='ACCINUCCONTR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='INUCCONTCT')then
+elseif(trim(varn)=='ACCINUCCONTC')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='INUCIFNRT')then
+elseif(trim(varn)=='ACCINUCIFNR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='INUCIFNCT')then
+elseif(trim(varn)=='ACCINUCIFNC')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='INUCHAZRT')then
+elseif(trim(varn)=='ACCINUCHAZR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='INUCHAZCT')then
+elseif(trim(varn)=='ACCINUCHAZC')then
 a = anint(a*t_mbudc)/t_mbudc
-elseif(trim(varn)=='VAPCLDT')then
+elseif(trim(varn)=='ACCVAPCLD')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPRAINT')then
+elseif(trim(varn)=='ACCVAPRAIN')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPPRIST')then
+elseif(trim(varn)=='ACCVAPPRIS')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPSNOWT')then
+elseif(trim(varn)=='ACCVAPSNOW')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPAGGRT')then
+elseif(trim(varn)=='ACCVAPAGGR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPGRAUT')then
+elseif(trim(varn)=='ACCVAPGRAU')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPHAILT')then
+elseif(trim(varn)=='ACCVAPHAIL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='VAPDRIZT')then
+elseif(trim(varn)=='ACCVAPDRIZ')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPCLDT')then
+elseif(trim(varn)=='ACCEVAPCLD')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPRAINT')then
+elseif(trim(varn)=='ACCEVAPRAIN')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPPRIST')then
+elseif(trim(varn)=='ACCEVAPPRIS')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPSNOWT')then
+elseif(trim(varn)=='ACCEVAPSNOW')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPAGGRT')then
+elseif(trim(varn)=='ACCEVAPAGGR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPGRAUT')then
+elseif(trim(varn)=='ACCEVAPGRAU')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPHAILT')then
+elseif(trim(varn)=='ACCEVAPHAIL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='EVAPDRIZT')then
+elseif(trim(varn)=='ACCEVAPDRIZ')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTPRISTHMT')then
+elseif(trim(varn)=='ACCMELTPRISTHM')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTSNOWTHMT')then
+elseif(trim(varn)=='ACCMELTSNOWTHM')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTAGGRTHMT')then
+elseif(trim(varn)=='ACCMELTAGGRTHM')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTGRAUTHMT')then
+elseif(trim(varn)=='ACCMELTGRAUTHM')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTHAILTHMT')then
+elseif(trim(varn)=='ACCMELTHAILTHM')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTPRISCOLT')then
+elseif(trim(varn)=='ACCMELTPRISCOL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTSNOWCOLT')then
+elseif(trim(varn)=='ACCMELTSNOWCOL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTAGGRCOLT')then
+elseif(trim(varn)=='ACCMELTAGGRCOL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTGRAUCOLT')then
+elseif(trim(varn)=='ACCMELTGRAUCOL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='MELTHAILCOLT')then
+elseif(trim(varn)=='ACCMELTHAILCOL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMECLDSNOWT')then
+elseif(trim(varn)=='ACCRIMECLDSNOW')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMECLDAGGRT')then
+elseif(trim(varn)=='ACCRIMECLDAGGR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMECLDGRAUT')then
+elseif(trim(varn)=='ACCRIMECLDGRAU')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMECLDHAILT')then
+elseif(trim(varn)=='ACCRIMECLDHAIL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMEDRZSNOWT')then
+elseif(trim(varn)=='ACCRIMEDRZSNOW')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMEDRZAGGRT')then
+elseif(trim(varn)=='ACCRIMEDRZAGGR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMEDRZGRAUT')then
+elseif(trim(varn)=='ACCRIMEDRZGRAU')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMEDRZHAILT')then
+elseif(trim(varn)=='ACCRIMEDRZHAIL')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMERAINPRIST')then
+elseif(trim(varn)=='ACCRIMERAINPRIS')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMERAINSNOWT')then
+elseif(trim(varn)=='ACCRIMERAINSNOW')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMERAINAGGRT')then
+elseif(trim(varn)=='ACCRIMERAINAGGR')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMERAINGRAUT')then
+elseif(trim(varn)=='ACCRIMERAINGRAU')then
 a = anint(a*t_mbudr)/t_mbudr
-elseif(trim(varn)=='RIMERAINHAILT')then
+elseif(trim(varn)=='ACCRIMERAINHAIL')then
 a = anint(a*t_mbudr)/t_mbudr
 endif
 

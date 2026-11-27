@@ -31,6 +31,9 @@ CALL zero_budgets ()
 !Main microphysics driver
 CALL micro_proc ()
 
+!Turn this step's bin budget amounts into rates and run totals
+CALL finish_bin_budgets ()
+
 return
 END SUBROUTINE micro_bin
 
@@ -319,7 +322,7 @@ do k = 1,mzp
                           ,FF1R,FF1IN,XL,RLEC,RO1BL &
                           ,AA1_MY,BB1_MY,AA2_MY,BB2_MY &
                           ,COL,DTCOND,ICEMAX,NKR &
-                          ,micro_g(ngrid)%vapcldt(k,i,j),micro_g(ngrid)%vapraint(k,i,j))
+                          ,micro_g(ngrid)%vapcldr(k,i,j),micro_g(ngrid)%vaprainr(k,i,j))
                   !If ice
                   ELSE IF(ISYM1.EQ.0.AND.(TT-273.15).LE.-0.187.AND. &
                      (ISYM2.EQ.1.OR.ISYM3.EQ.1.OR.ISYM4.EQ.1.OR.ISYM5.EQ.1))THEN
@@ -347,7 +350,7 @@ do k = 1,mzp
                           ,AA1_MY,BB1_MY,AA2_MY,BB2_MY &
                           ,COL,DTCOND,ICEMAX,NKR &
                           ,ISYM1,ISYM2,ISYM3,ISYM4,ISYM5 &
-                          ,micro_g(ngrid)%vapcldt(k,i,j),micro_g(ngrid)%vapraint(k,i,j))
+                          ,micro_g(ngrid)%vapcldr(k,i,j),micro_g(ngrid)%vaprainr(k,i,j))
                   END IF
                   IF (ifastsbm==1) CALL fastsbm_reassign (FF2R,FF3R,FF4R,FF5R)
 
@@ -1112,70 +1115,568 @@ END SUBROUTINE update_thermo
 !##############################################################################
 Subroutine zero_budgets ()
 
+! Start the model step for the bin-microphysics budgets.
+!
+! The bin process code adds each increment directly to the rate array
+! (<name>r), so every allocated rate array starts the step at zero.
+! finish_bin_budgets() turns the step's amount into a rate after micro_proc.
+
 use mem_micro
-use micro_prm, only: iceprocs
-use mem_grid, only:time,dtlt,istp,ngrid
-use io_params, only: ioutput, frqstate
-use micphys, only:imbudget,ipris,igraup,ihail
+use mem_grid, only:ngrid
 
 implicit none
 
-!-------Zero out micro budgets-----------------------
-if (imbudget >= 1) then
-   micro_g(ngrid)%latheatvap = 0.
-   if (iceprocs == 1) micro_g(ngrid)%latheatfrz = 0.
-endif
-
-if (mod(time+0.001,frqstate(ngrid)) < dtlt .or. istp == 1) then
-   if (imbudget >= 1) then
-      micro_g(ngrid)%nuccldrt = 0.
-      micro_g(ngrid)%nuccldct = 0.
-      micro_g(ngrid)%cld2raint = 0.
-      micro_g(ngrid)%vapliqt = 0.
-      micro_g(ngrid)%latheatvapt = 0.
-      if (iceprocs == 1) then
-         micro_g(ngrid)%latheatfrzt = 0.
-         micro_g(ngrid)%nucicert = 0.
-         micro_g(ngrid)%nucicect = 0.
-         micro_g(ngrid)%inuchomrt = 0.
-         micro_g(ngrid)%inuchomct = 0.
-         micro_g(ngrid)%inucifnrt = 0.
-         micro_g(ngrid)%inucifnct = 0.
-         micro_g(ngrid)%vapicet = 0.
-         micro_g(ngrid)%melticet = 0.
-         micro_g(ngrid)%rimeraint = 0.
-         micro_g(ngrid)%aggregatet = 0.
-         micro_g(ngrid)%rimecldt = 0.
-      endif
-   endif
-   if (imbudget >= 2) then
-      micro_g(ngrid)%vapcldt = 0.
-      micro_g(ngrid)%vapraint = 0.
-      if (iceprocs == 1) then
-         if (ipris > 0) micro_g(ngrid)%vapprist = 0.
-         if (ipris > 0) micro_g(ngrid)%vapsnowt = 0.
-         micro_g(ngrid)%vapaggrt = 0.
-         if (igraup > 0) micro_g(ngrid)%vapgraut = 0.
-         if (ihail > 0) micro_g(ngrid)%vaphailt = 0.
-         if (ipris > 0) micro_g(ngrid)%meltpristhmt = 0.
-         if (ipris > 0) micro_g(ngrid)%meltsnowthmt = 0.
-         micro_g(ngrid)%meltaggrthmt = 0.
-         if (igraup > 0) micro_g(ngrid)%meltgrauthmt = 0.
-         if (ihail > 0) micro_g(ngrid)%melthailthmt = 0.
-         if (ipris > 0) micro_g(ngrid)%rimecldsnowt = 0.
-         micro_g(ngrid)%rimecldaggrt = 0.
-         if (igraup > 0) micro_g(ngrid)%rimecldgraut = 0.
-         if (ihail > 0) micro_g(ngrid)%rimecldhailt = 0.
-         if (ipris > 0) micro_g(ngrid)%rimerainsnowt = 0.
-         micro_g(ngrid)%rimerainaggrt = 0.
-         if (igraup > 0) micro_g(ngrid)%rimeraingraut = 0.
-         if (ihail > 0) micro_g(ngrid)%rimerainhailt = 0.
-      endif
-   endif 
-endif
+if (allocated(micro_g(ngrid)%latheatvapr)) micro_g(ngrid)%latheatvapr = 0.
+if (allocated(micro_g(ngrid)%latheatfrzr)) micro_g(ngrid)%latheatfrzr = 0.
+if (allocated(micro_g(ngrid)%nuccldrr)) micro_g(ngrid)%nuccldrr = 0.
+if (allocated(micro_g(ngrid)%nuccldcr)) micro_g(ngrid)%nuccldcr = 0.
+if (allocated(micro_g(ngrid)%nucicerr)) micro_g(ngrid)%nucicerr = 0.
+if (allocated(micro_g(ngrid)%nucicecr)) micro_g(ngrid)%nucicecr = 0.
+if (allocated(micro_g(ngrid)%vapliqr)) micro_g(ngrid)%vapliqr = 0.
+if (allocated(micro_g(ngrid)%vapicer)) micro_g(ngrid)%vapicer = 0.
+if (allocated(micro_g(ngrid)%evapliqr)) micro_g(ngrid)%evapliqr = 0.
+if (allocated(micro_g(ngrid)%evapicer)) micro_g(ngrid)%evapicer = 0.
+if (allocated(micro_g(ngrid)%melt2liqthermr)) micro_g(ngrid)%melt2liqthermr = 0.
+if (allocated(micro_g(ngrid)%melt2raincolr)) micro_g(ngrid)%melt2raincolr = 0.
+if (allocated(micro_g(ngrid)%meltvapr)) micro_g(ngrid)%meltvapr = 0.
+if (allocated(micro_g(ngrid)%meltcolmeltr)) micro_g(ngrid)%meltcolmeltr = 0.
+if (allocated(micro_g(ngrid)%freezvapr)) micro_g(ngrid)%freezvapr = 0.
+if (allocated(micro_g(ngrid)%freezcolmeltr)) micro_g(ngrid)%freezcolmeltr = 0.
+if (allocated(micro_g(ngrid)%freezicenucr)) micro_g(ngrid)%freezicenucr = 0.
+if (allocated(micro_g(ngrid)%cld2rainr)) micro_g(ngrid)%cld2rainr = 0.
+if (allocated(micro_g(ngrid)%cld2drizr)) micro_g(ngrid)%cld2drizr = 0.
+if (allocated(micro_g(ngrid)%drz2rainr)) micro_g(ngrid)%drz2rainr = 0.
+if (allocated(micro_g(ngrid)%rimecldr)) micro_g(ngrid)%rimecldr = 0.
+if (allocated(micro_g(ngrid)%rimedrzr)) micro_g(ngrid)%rimedrzr = 0.
+if (allocated(micro_g(ngrid)%rimerainr)) micro_g(ngrid)%rimerainr = 0.
+if (allocated(micro_g(ngrid)%aggrselfprisr)) micro_g(ngrid)%aggrselfprisr = 0.
+if (allocated(micro_g(ngrid)%aggrselfsnowr)) micro_g(ngrid)%aggrselfsnowr = 0.
+if (allocated(micro_g(ngrid)%aggrpsprisr)) micro_g(ngrid)%aggrpsprisr = 0.
+if (allocated(micro_g(ngrid)%aggrpssnowr)) micro_g(ngrid)%aggrpssnowr = 0.
+if (allocated(micro_g(ngrid)%rainbreakupr)) micro_g(ngrid)%rainbreakupr = 0.
+if (allocated(micro_g(ngrid)%cldsiphmr)) micro_g(ngrid)%cldsiphmr = 0.
+if (allocated(micro_g(ngrid)%drzsiphmr)) micro_g(ngrid)%drzsiphmr = 0.
+if (allocated(micro_g(ngrid)%rainshedr)) micro_g(ngrid)%rainshedr = 0.
+if (allocated(micro_g(ngrid)%inuchomrr)) micro_g(ngrid)%inuchomrr = 0.
+if (allocated(micro_g(ngrid)%inuccontrr)) micro_g(ngrid)%inuccontrr = 0.
+if (allocated(micro_g(ngrid)%inucifnrr)) micro_g(ngrid)%inucifnrr = 0.
+if (allocated(micro_g(ngrid)%inuchazrr)) micro_g(ngrid)%inuchazrr = 0.
+if (allocated(micro_g(ngrid)%inuchomcr)) micro_g(ngrid)%inuchomcr = 0.
+if (allocated(micro_g(ngrid)%inuccontcr)) micro_g(ngrid)%inuccontcr = 0.
+if (allocated(micro_g(ngrid)%inucifncr)) micro_g(ngrid)%inucifncr = 0.
+if (allocated(micro_g(ngrid)%inuchazcr)) micro_g(ngrid)%inuchazcr = 0.
+if (allocated(micro_g(ngrid)%vapcldr)) micro_g(ngrid)%vapcldr = 0.
+if (allocated(micro_g(ngrid)%vaprainr)) micro_g(ngrid)%vaprainr = 0.
+if (allocated(micro_g(ngrid)%vapprisr)) micro_g(ngrid)%vapprisr = 0.
+if (allocated(micro_g(ngrid)%vapsnowr)) micro_g(ngrid)%vapsnowr = 0.
+if (allocated(micro_g(ngrid)%vapaggrr)) micro_g(ngrid)%vapaggrr = 0.
+if (allocated(micro_g(ngrid)%vapgraur)) micro_g(ngrid)%vapgraur = 0.
+if (allocated(micro_g(ngrid)%vaphailr)) micro_g(ngrid)%vaphailr = 0.
+if (allocated(micro_g(ngrid)%vapdrizr)) micro_g(ngrid)%vapdrizr = 0.
+if (allocated(micro_g(ngrid)%evapcldr)) micro_g(ngrid)%evapcldr = 0.
+if (allocated(micro_g(ngrid)%evaprainr)) micro_g(ngrid)%evaprainr = 0.
+if (allocated(micro_g(ngrid)%evapprisr)) micro_g(ngrid)%evapprisr = 0.
+if (allocated(micro_g(ngrid)%evapsnowr)) micro_g(ngrid)%evapsnowr = 0.
+if (allocated(micro_g(ngrid)%evapaggrr)) micro_g(ngrid)%evapaggrr = 0.
+if (allocated(micro_g(ngrid)%evapgraur)) micro_g(ngrid)%evapgraur = 0.
+if (allocated(micro_g(ngrid)%evaphailr)) micro_g(ngrid)%evaphailr = 0.
+if (allocated(micro_g(ngrid)%evapdrizr)) micro_g(ngrid)%evapdrizr = 0.
+if (allocated(micro_g(ngrid)%meltpristhmr)) micro_g(ngrid)%meltpristhmr = 0.
+if (allocated(micro_g(ngrid)%meltsnowthmr)) micro_g(ngrid)%meltsnowthmr = 0.
+if (allocated(micro_g(ngrid)%meltaggrthmr)) micro_g(ngrid)%meltaggrthmr = 0.
+if (allocated(micro_g(ngrid)%meltgrauthmr)) micro_g(ngrid)%meltgrauthmr = 0.
+if (allocated(micro_g(ngrid)%melthailthmr)) micro_g(ngrid)%melthailthmr = 0.
+if (allocated(micro_g(ngrid)%meltpriscolr)) micro_g(ngrid)%meltpriscolr = 0.
+if (allocated(micro_g(ngrid)%meltsnowcolr)) micro_g(ngrid)%meltsnowcolr = 0.
+if (allocated(micro_g(ngrid)%meltaggrcolr)) micro_g(ngrid)%meltaggrcolr = 0.
+if (allocated(micro_g(ngrid)%meltgraucolr)) micro_g(ngrid)%meltgraucolr = 0.
+if (allocated(micro_g(ngrid)%melthailcolr)) micro_g(ngrid)%melthailcolr = 0.
+if (allocated(micro_g(ngrid)%rimecldsnowr)) micro_g(ngrid)%rimecldsnowr = 0.
+if (allocated(micro_g(ngrid)%rimecldaggrr)) micro_g(ngrid)%rimecldaggrr = 0.
+if (allocated(micro_g(ngrid)%rimecldgraur)) micro_g(ngrid)%rimecldgraur = 0.
+if (allocated(micro_g(ngrid)%rimecldhailr)) micro_g(ngrid)%rimecldhailr = 0.
+if (allocated(micro_g(ngrid)%rimedrzsnowr)) micro_g(ngrid)%rimedrzsnowr = 0.
+if (allocated(micro_g(ngrid)%rimedrzaggrr)) micro_g(ngrid)%rimedrzaggrr = 0.
+if (allocated(micro_g(ngrid)%rimedrzgraur)) micro_g(ngrid)%rimedrzgraur = 0.
+if (allocated(micro_g(ngrid)%rimedrzhailr)) micro_g(ngrid)%rimedrzhailr = 0.
+if (allocated(micro_g(ngrid)%rimerainprisr)) micro_g(ngrid)%rimerainprisr = 0.
+if (allocated(micro_g(ngrid)%rimerainsnowr)) micro_g(ngrid)%rimerainsnowr = 0.
+if (allocated(micro_g(ngrid)%rimerainaggrr)) micro_g(ngrid)%rimerainaggrr = 0.
+if (allocated(micro_g(ngrid)%rimeraingraur)) micro_g(ngrid)%rimeraingraur = 0.
+if (allocated(micro_g(ngrid)%rimerainhailr)) micro_g(ngrid)%rimerainhailr = 0.
+if (allocated(micro_g(ngrid)%dust1cldrr)) micro_g(ngrid)%dust1cldrr = 0.
+if (allocated(micro_g(ngrid)%dust2cldrr)) micro_g(ngrid)%dust2cldrr = 0.
+if (allocated(micro_g(ngrid)%dust1drzrr)) micro_g(ngrid)%dust1drzrr = 0.
+if (allocated(micro_g(ngrid)%dust2drzrr)) micro_g(ngrid)%dust2drzrr = 0.
+if (allocated(micro_g(ngrid)%regen1cldrr)) micro_g(ngrid)%regen1cldrr = 0.
+if (allocated(micro_g(ngrid)%regen2cldrr)) micro_g(ngrid)%regen2cldrr = 0.
+if (allocated(micro_g(ngrid)%regen1drzrr)) micro_g(ngrid)%regen1drzrr = 0.
+if (allocated(micro_g(ngrid)%regen2drzrr)) micro_g(ngrid)%regen2drzrr = 0.
+if (allocated(micro_g(ngrid)%aggregater)) micro_g(ngrid)%aggregater = 0.
+if (allocated(micro_g(ngrid)%melticer)) micro_g(ngrid)%melticer = 0.
 
 return
 END SUBROUTINE zero_budgets
+
+!##############################################################################
+Subroutine finish_bin_budgets ()
+
+! Finish the model step for the bin-microphysics budgets.
+!
+! Each budget rate array (<name>r) now holds the amount its process added
+! during this step. Add that amount to the never-reset run total
+! (acc<name>, allocated only when IMBUDGETACC=1), then divide it by the
+! step length dtlt so the output holds the instantaneous rate per second.
+
+use mem_micro
+use mem_grid, only:ngrid,dtlt
+use micphys, only:imbudgetacc
+
+implicit none
+
+if (allocated(micro_g(ngrid)%latheatvapr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%acclatheatvap)) &
+      micro_g(ngrid)%acclatheatvap = micro_g(ngrid)%acclatheatvap + micro_g(ngrid)%latheatvapr
+   micro_g(ngrid)%latheatvapr = micro_g(ngrid)%latheatvapr / dtlt
+endif
+if (allocated(micro_g(ngrid)%latheatfrzr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%acclatheatfrz)) &
+      micro_g(ngrid)%acclatheatfrz = micro_g(ngrid)%acclatheatfrz + micro_g(ngrid)%latheatfrzr
+   micro_g(ngrid)%latheatfrzr = micro_g(ngrid)%latheatfrzr / dtlt
+endif
+if (allocated(micro_g(ngrid)%nuccldrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accnuccldr)) &
+      micro_g(ngrid)%accnuccldr = micro_g(ngrid)%accnuccldr + micro_g(ngrid)%nuccldrr
+   micro_g(ngrid)%nuccldrr = micro_g(ngrid)%nuccldrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%nuccldcr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accnuccldc)) &
+      micro_g(ngrid)%accnuccldc = micro_g(ngrid)%accnuccldc + micro_g(ngrid)%nuccldcr
+   micro_g(ngrid)%nuccldcr = micro_g(ngrid)%nuccldcr / dtlt
+endif
+if (allocated(micro_g(ngrid)%nucicerr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accnucicer)) &
+      micro_g(ngrid)%accnucicer = micro_g(ngrid)%accnucicer + micro_g(ngrid)%nucicerr
+   micro_g(ngrid)%nucicerr = micro_g(ngrid)%nucicerr / dtlt
+endif
+if (allocated(micro_g(ngrid)%nucicecr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accnucicec)) &
+      micro_g(ngrid)%accnucicec = micro_g(ngrid)%accnucicec + micro_g(ngrid)%nucicecr
+   micro_g(ngrid)%nucicecr = micro_g(ngrid)%nucicecr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapliqr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvapliq)) &
+      micro_g(ngrid)%accvapliq = micro_g(ngrid)%accvapliq + micro_g(ngrid)%vapliqr
+   micro_g(ngrid)%vapliqr = micro_g(ngrid)%vapliqr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapicer)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvapice)) &
+      micro_g(ngrid)%accvapice = micro_g(ngrid)%accvapice + micro_g(ngrid)%vapicer
+   micro_g(ngrid)%vapicer = micro_g(ngrid)%vapicer / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapliqr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevapliq)) &
+      micro_g(ngrid)%accevapliq = micro_g(ngrid)%accevapliq + micro_g(ngrid)%evapliqr
+   micro_g(ngrid)%evapliqr = micro_g(ngrid)%evapliqr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapicer)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevapice)) &
+      micro_g(ngrid)%accevapice = micro_g(ngrid)%accevapice + micro_g(ngrid)%evapicer
+   micro_g(ngrid)%evapicer = micro_g(ngrid)%evapicer / dtlt
+endif
+if (allocated(micro_g(ngrid)%melt2liqthermr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmelt2liqtherm)) &
+      micro_g(ngrid)%accmelt2liqtherm = micro_g(ngrid)%accmelt2liqtherm + micro_g(ngrid)%melt2liqthermr
+   micro_g(ngrid)%melt2liqthermr = micro_g(ngrid)%melt2liqthermr / dtlt
+endif
+if (allocated(micro_g(ngrid)%melt2raincolr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmelt2raincol)) &
+      micro_g(ngrid)%accmelt2raincol = micro_g(ngrid)%accmelt2raincol + micro_g(ngrid)%melt2raincolr
+   micro_g(ngrid)%melt2raincolr = micro_g(ngrid)%melt2raincolr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltvapr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltvap)) &
+      micro_g(ngrid)%accmeltvap = micro_g(ngrid)%accmeltvap + micro_g(ngrid)%meltvapr
+   micro_g(ngrid)%meltvapr = micro_g(ngrid)%meltvapr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltcolmeltr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltcolmelt)) &
+      micro_g(ngrid)%accmeltcolmelt = micro_g(ngrid)%accmeltcolmelt + micro_g(ngrid)%meltcolmeltr
+   micro_g(ngrid)%meltcolmeltr = micro_g(ngrid)%meltcolmeltr / dtlt
+endif
+if (allocated(micro_g(ngrid)%freezvapr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accfreezvap)) &
+      micro_g(ngrid)%accfreezvap = micro_g(ngrid)%accfreezvap + micro_g(ngrid)%freezvapr
+   micro_g(ngrid)%freezvapr = micro_g(ngrid)%freezvapr / dtlt
+endif
+if (allocated(micro_g(ngrid)%freezcolmeltr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accfreezcolmelt)) &
+      micro_g(ngrid)%accfreezcolmelt = micro_g(ngrid)%accfreezcolmelt + micro_g(ngrid)%freezcolmeltr
+   micro_g(ngrid)%freezcolmeltr = micro_g(ngrid)%freezcolmeltr / dtlt
+endif
+if (allocated(micro_g(ngrid)%freezicenucr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accfreezicenuc)) &
+      micro_g(ngrid)%accfreezicenuc = micro_g(ngrid)%accfreezicenuc + micro_g(ngrid)%freezicenucr
+   micro_g(ngrid)%freezicenucr = micro_g(ngrid)%freezicenucr / dtlt
+endif
+if (allocated(micro_g(ngrid)%cld2rainr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%acccld2rain)) &
+      micro_g(ngrid)%acccld2rain = micro_g(ngrid)%acccld2rain + micro_g(ngrid)%cld2rainr
+   micro_g(ngrid)%cld2rainr = micro_g(ngrid)%cld2rainr / dtlt
+endif
+if (allocated(micro_g(ngrid)%cld2drizr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%acccld2driz)) &
+      micro_g(ngrid)%acccld2driz = micro_g(ngrid)%acccld2driz + micro_g(ngrid)%cld2drizr
+   micro_g(ngrid)%cld2drizr = micro_g(ngrid)%cld2drizr / dtlt
+endif
+if (allocated(micro_g(ngrid)%drz2rainr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accdrz2rain)) &
+      micro_g(ngrid)%accdrz2rain = micro_g(ngrid)%accdrz2rain + micro_g(ngrid)%drz2rainr
+   micro_g(ngrid)%drz2rainr = micro_g(ngrid)%drz2rainr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimecldr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimecld)) &
+      micro_g(ngrid)%accrimecld = micro_g(ngrid)%accrimecld + micro_g(ngrid)%rimecldr
+   micro_g(ngrid)%rimecldr = micro_g(ngrid)%rimecldr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimedrzr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimedrz)) &
+      micro_g(ngrid)%accrimedrz = micro_g(ngrid)%accrimedrz + micro_g(ngrid)%rimedrzr
+   micro_g(ngrid)%rimedrzr = micro_g(ngrid)%rimedrzr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimerainr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimerain)) &
+      micro_g(ngrid)%accrimerain = micro_g(ngrid)%accrimerain + micro_g(ngrid)%rimerainr
+   micro_g(ngrid)%rimerainr = micro_g(ngrid)%rimerainr / dtlt
+endif
+if (allocated(micro_g(ngrid)%aggrselfprisr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accaggrselfpris)) &
+      micro_g(ngrid)%accaggrselfpris = micro_g(ngrid)%accaggrselfpris + micro_g(ngrid)%aggrselfprisr
+   micro_g(ngrid)%aggrselfprisr = micro_g(ngrid)%aggrselfprisr / dtlt
+endif
+if (allocated(micro_g(ngrid)%aggrselfsnowr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accaggrselfsnow)) &
+      micro_g(ngrid)%accaggrselfsnow = micro_g(ngrid)%accaggrselfsnow + micro_g(ngrid)%aggrselfsnowr
+   micro_g(ngrid)%aggrselfsnowr = micro_g(ngrid)%aggrselfsnowr / dtlt
+endif
+if (allocated(micro_g(ngrid)%aggrpsprisr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accaggrpspris)) &
+      micro_g(ngrid)%accaggrpspris = micro_g(ngrid)%accaggrpspris + micro_g(ngrid)%aggrpsprisr
+   micro_g(ngrid)%aggrpsprisr = micro_g(ngrid)%aggrpsprisr / dtlt
+endif
+if (allocated(micro_g(ngrid)%aggrpssnowr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accaggrpssnow)) &
+      micro_g(ngrid)%accaggrpssnow = micro_g(ngrid)%accaggrpssnow + micro_g(ngrid)%aggrpssnowr
+   micro_g(ngrid)%aggrpssnowr = micro_g(ngrid)%aggrpssnowr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rainbreakupr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrainbreakup)) &
+      micro_g(ngrid)%accrainbreakup = micro_g(ngrid)%accrainbreakup + micro_g(ngrid)%rainbreakupr
+   micro_g(ngrid)%rainbreakupr = micro_g(ngrid)%rainbreakupr / dtlt
+endif
+if (allocated(micro_g(ngrid)%cldsiphmr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%acccldsiphm)) &
+      micro_g(ngrid)%acccldsiphm = micro_g(ngrid)%acccldsiphm + micro_g(ngrid)%cldsiphmr
+   micro_g(ngrid)%cldsiphmr = micro_g(ngrid)%cldsiphmr / dtlt
+endif
+if (allocated(micro_g(ngrid)%drzsiphmr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accdrzsiphm)) &
+      micro_g(ngrid)%accdrzsiphm = micro_g(ngrid)%accdrzsiphm + micro_g(ngrid)%drzsiphmr
+   micro_g(ngrid)%drzsiphmr = micro_g(ngrid)%drzsiphmr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rainshedr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrainshed)) &
+      micro_g(ngrid)%accrainshed = micro_g(ngrid)%accrainshed + micro_g(ngrid)%rainshedr
+   micro_g(ngrid)%rainshedr = micro_g(ngrid)%rainshedr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inuchomrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinuchomr)) &
+      micro_g(ngrid)%accinuchomr = micro_g(ngrid)%accinuchomr + micro_g(ngrid)%inuchomrr
+   micro_g(ngrid)%inuchomrr = micro_g(ngrid)%inuchomrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inuccontrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinuccontr)) &
+      micro_g(ngrid)%accinuccontr = micro_g(ngrid)%accinuccontr + micro_g(ngrid)%inuccontrr
+   micro_g(ngrid)%inuccontrr = micro_g(ngrid)%inuccontrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inucifnrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinucifnr)) &
+      micro_g(ngrid)%accinucifnr = micro_g(ngrid)%accinucifnr + micro_g(ngrid)%inucifnrr
+   micro_g(ngrid)%inucifnrr = micro_g(ngrid)%inucifnrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inuchazrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinuchazr)) &
+      micro_g(ngrid)%accinuchazr = micro_g(ngrid)%accinuchazr + micro_g(ngrid)%inuchazrr
+   micro_g(ngrid)%inuchazrr = micro_g(ngrid)%inuchazrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inuchomcr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinuchomc)) &
+      micro_g(ngrid)%accinuchomc = micro_g(ngrid)%accinuchomc + micro_g(ngrid)%inuchomcr
+   micro_g(ngrid)%inuchomcr = micro_g(ngrid)%inuchomcr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inuccontcr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinuccontc)) &
+      micro_g(ngrid)%accinuccontc = micro_g(ngrid)%accinuccontc + micro_g(ngrid)%inuccontcr
+   micro_g(ngrid)%inuccontcr = micro_g(ngrid)%inuccontcr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inucifncr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinucifnc)) &
+      micro_g(ngrid)%accinucifnc = micro_g(ngrid)%accinucifnc + micro_g(ngrid)%inucifncr
+   micro_g(ngrid)%inucifncr = micro_g(ngrid)%inucifncr / dtlt
+endif
+if (allocated(micro_g(ngrid)%inuchazcr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accinuchazc)) &
+      micro_g(ngrid)%accinuchazc = micro_g(ngrid)%accinuchazc + micro_g(ngrid)%inuchazcr
+   micro_g(ngrid)%inuchazcr = micro_g(ngrid)%inuchazcr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapcldr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvapcld)) &
+      micro_g(ngrid)%accvapcld = micro_g(ngrid)%accvapcld + micro_g(ngrid)%vapcldr
+   micro_g(ngrid)%vapcldr = micro_g(ngrid)%vapcldr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vaprainr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvaprain)) &
+      micro_g(ngrid)%accvaprain = micro_g(ngrid)%accvaprain + micro_g(ngrid)%vaprainr
+   micro_g(ngrid)%vaprainr = micro_g(ngrid)%vaprainr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapprisr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvappris)) &
+      micro_g(ngrid)%accvappris = micro_g(ngrid)%accvappris + micro_g(ngrid)%vapprisr
+   micro_g(ngrid)%vapprisr = micro_g(ngrid)%vapprisr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapsnowr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvapsnow)) &
+      micro_g(ngrid)%accvapsnow = micro_g(ngrid)%accvapsnow + micro_g(ngrid)%vapsnowr
+   micro_g(ngrid)%vapsnowr = micro_g(ngrid)%vapsnowr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapaggrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvapaggr)) &
+      micro_g(ngrid)%accvapaggr = micro_g(ngrid)%accvapaggr + micro_g(ngrid)%vapaggrr
+   micro_g(ngrid)%vapaggrr = micro_g(ngrid)%vapaggrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapgraur)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvapgrau)) &
+      micro_g(ngrid)%accvapgrau = micro_g(ngrid)%accvapgrau + micro_g(ngrid)%vapgraur
+   micro_g(ngrid)%vapgraur = micro_g(ngrid)%vapgraur / dtlt
+endif
+if (allocated(micro_g(ngrid)%vaphailr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvaphail)) &
+      micro_g(ngrid)%accvaphail = micro_g(ngrid)%accvaphail + micro_g(ngrid)%vaphailr
+   micro_g(ngrid)%vaphailr = micro_g(ngrid)%vaphailr / dtlt
+endif
+if (allocated(micro_g(ngrid)%vapdrizr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accvapdriz)) &
+      micro_g(ngrid)%accvapdriz = micro_g(ngrid)%accvapdriz + micro_g(ngrid)%vapdrizr
+   micro_g(ngrid)%vapdrizr = micro_g(ngrid)%vapdrizr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapcldr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevapcld)) &
+      micro_g(ngrid)%accevapcld = micro_g(ngrid)%accevapcld + micro_g(ngrid)%evapcldr
+   micro_g(ngrid)%evapcldr = micro_g(ngrid)%evapcldr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evaprainr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevaprain)) &
+      micro_g(ngrid)%accevaprain = micro_g(ngrid)%accevaprain + micro_g(ngrid)%evaprainr
+   micro_g(ngrid)%evaprainr = micro_g(ngrid)%evaprainr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapprisr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevappris)) &
+      micro_g(ngrid)%accevappris = micro_g(ngrid)%accevappris + micro_g(ngrid)%evapprisr
+   micro_g(ngrid)%evapprisr = micro_g(ngrid)%evapprisr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapsnowr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevapsnow)) &
+      micro_g(ngrid)%accevapsnow = micro_g(ngrid)%accevapsnow + micro_g(ngrid)%evapsnowr
+   micro_g(ngrid)%evapsnowr = micro_g(ngrid)%evapsnowr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapaggrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevapaggr)) &
+      micro_g(ngrid)%accevapaggr = micro_g(ngrid)%accevapaggr + micro_g(ngrid)%evapaggrr
+   micro_g(ngrid)%evapaggrr = micro_g(ngrid)%evapaggrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapgraur)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevapgrau)) &
+      micro_g(ngrid)%accevapgrau = micro_g(ngrid)%accevapgrau + micro_g(ngrid)%evapgraur
+   micro_g(ngrid)%evapgraur = micro_g(ngrid)%evapgraur / dtlt
+endif
+if (allocated(micro_g(ngrid)%evaphailr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevaphail)) &
+      micro_g(ngrid)%accevaphail = micro_g(ngrid)%accevaphail + micro_g(ngrid)%evaphailr
+   micro_g(ngrid)%evaphailr = micro_g(ngrid)%evaphailr / dtlt
+endif
+if (allocated(micro_g(ngrid)%evapdrizr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accevapdriz)) &
+      micro_g(ngrid)%accevapdriz = micro_g(ngrid)%accevapdriz + micro_g(ngrid)%evapdrizr
+   micro_g(ngrid)%evapdrizr = micro_g(ngrid)%evapdrizr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltpristhmr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltpristhm)) &
+      micro_g(ngrid)%accmeltpristhm = micro_g(ngrid)%accmeltpristhm + micro_g(ngrid)%meltpristhmr
+   micro_g(ngrid)%meltpristhmr = micro_g(ngrid)%meltpristhmr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltsnowthmr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltsnowthm)) &
+      micro_g(ngrid)%accmeltsnowthm = micro_g(ngrid)%accmeltsnowthm + micro_g(ngrid)%meltsnowthmr
+   micro_g(ngrid)%meltsnowthmr = micro_g(ngrid)%meltsnowthmr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltaggrthmr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltaggrthm)) &
+      micro_g(ngrid)%accmeltaggrthm = micro_g(ngrid)%accmeltaggrthm + micro_g(ngrid)%meltaggrthmr
+   micro_g(ngrid)%meltaggrthmr = micro_g(ngrid)%meltaggrthmr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltgrauthmr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltgrauthm)) &
+      micro_g(ngrid)%accmeltgrauthm = micro_g(ngrid)%accmeltgrauthm + micro_g(ngrid)%meltgrauthmr
+   micro_g(ngrid)%meltgrauthmr = micro_g(ngrid)%meltgrauthmr / dtlt
+endif
+if (allocated(micro_g(ngrid)%melthailthmr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmelthailthm)) &
+      micro_g(ngrid)%accmelthailthm = micro_g(ngrid)%accmelthailthm + micro_g(ngrid)%melthailthmr
+   micro_g(ngrid)%melthailthmr = micro_g(ngrid)%melthailthmr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltpriscolr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltpriscol)) &
+      micro_g(ngrid)%accmeltpriscol = micro_g(ngrid)%accmeltpriscol + micro_g(ngrid)%meltpriscolr
+   micro_g(ngrid)%meltpriscolr = micro_g(ngrid)%meltpriscolr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltsnowcolr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltsnowcol)) &
+      micro_g(ngrid)%accmeltsnowcol = micro_g(ngrid)%accmeltsnowcol + micro_g(ngrid)%meltsnowcolr
+   micro_g(ngrid)%meltsnowcolr = micro_g(ngrid)%meltsnowcolr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltaggrcolr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltaggrcol)) &
+      micro_g(ngrid)%accmeltaggrcol = micro_g(ngrid)%accmeltaggrcol + micro_g(ngrid)%meltaggrcolr
+   micro_g(ngrid)%meltaggrcolr = micro_g(ngrid)%meltaggrcolr / dtlt
+endif
+if (allocated(micro_g(ngrid)%meltgraucolr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltgraucol)) &
+      micro_g(ngrid)%accmeltgraucol = micro_g(ngrid)%accmeltgraucol + micro_g(ngrid)%meltgraucolr
+   micro_g(ngrid)%meltgraucolr = micro_g(ngrid)%meltgraucolr / dtlt
+endif
+if (allocated(micro_g(ngrid)%melthailcolr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmelthailcol)) &
+      micro_g(ngrid)%accmelthailcol = micro_g(ngrid)%accmelthailcol + micro_g(ngrid)%melthailcolr
+   micro_g(ngrid)%melthailcolr = micro_g(ngrid)%melthailcolr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimecldsnowr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimecldsnow)) &
+      micro_g(ngrid)%accrimecldsnow = micro_g(ngrid)%accrimecldsnow + micro_g(ngrid)%rimecldsnowr
+   micro_g(ngrid)%rimecldsnowr = micro_g(ngrid)%rimecldsnowr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimecldaggrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimecldaggr)) &
+      micro_g(ngrid)%accrimecldaggr = micro_g(ngrid)%accrimecldaggr + micro_g(ngrid)%rimecldaggrr
+   micro_g(ngrid)%rimecldaggrr = micro_g(ngrid)%rimecldaggrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimecldgraur)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimecldgrau)) &
+      micro_g(ngrid)%accrimecldgrau = micro_g(ngrid)%accrimecldgrau + micro_g(ngrid)%rimecldgraur
+   micro_g(ngrid)%rimecldgraur = micro_g(ngrid)%rimecldgraur / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimecldhailr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimecldhail)) &
+      micro_g(ngrid)%accrimecldhail = micro_g(ngrid)%accrimecldhail + micro_g(ngrid)%rimecldhailr
+   micro_g(ngrid)%rimecldhailr = micro_g(ngrid)%rimecldhailr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimedrzsnowr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimedrzsnow)) &
+      micro_g(ngrid)%accrimedrzsnow = micro_g(ngrid)%accrimedrzsnow + micro_g(ngrid)%rimedrzsnowr
+   micro_g(ngrid)%rimedrzsnowr = micro_g(ngrid)%rimedrzsnowr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimedrzaggrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimedrzaggr)) &
+      micro_g(ngrid)%accrimedrzaggr = micro_g(ngrid)%accrimedrzaggr + micro_g(ngrid)%rimedrzaggrr
+   micro_g(ngrid)%rimedrzaggrr = micro_g(ngrid)%rimedrzaggrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimedrzgraur)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimedrzgrau)) &
+      micro_g(ngrid)%accrimedrzgrau = micro_g(ngrid)%accrimedrzgrau + micro_g(ngrid)%rimedrzgraur
+   micro_g(ngrid)%rimedrzgraur = micro_g(ngrid)%rimedrzgraur / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimedrzhailr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimedrzhail)) &
+      micro_g(ngrid)%accrimedrzhail = micro_g(ngrid)%accrimedrzhail + micro_g(ngrid)%rimedrzhailr
+   micro_g(ngrid)%rimedrzhailr = micro_g(ngrid)%rimedrzhailr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimerainprisr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimerainpris)) &
+      micro_g(ngrid)%accrimerainpris = micro_g(ngrid)%accrimerainpris + micro_g(ngrid)%rimerainprisr
+   micro_g(ngrid)%rimerainprisr = micro_g(ngrid)%rimerainprisr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimerainsnowr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimerainsnow)) &
+      micro_g(ngrid)%accrimerainsnow = micro_g(ngrid)%accrimerainsnow + micro_g(ngrid)%rimerainsnowr
+   micro_g(ngrid)%rimerainsnowr = micro_g(ngrid)%rimerainsnowr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimerainaggrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimerainaggr)) &
+      micro_g(ngrid)%accrimerainaggr = micro_g(ngrid)%accrimerainaggr + micro_g(ngrid)%rimerainaggrr
+   micro_g(ngrid)%rimerainaggrr = micro_g(ngrid)%rimerainaggrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimeraingraur)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimeraingrau)) &
+      micro_g(ngrid)%accrimeraingrau = micro_g(ngrid)%accrimeraingrau + micro_g(ngrid)%rimeraingraur
+   micro_g(ngrid)%rimeraingraur = micro_g(ngrid)%rimeraingraur / dtlt
+endif
+if (allocated(micro_g(ngrid)%rimerainhailr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accrimerainhail)) &
+      micro_g(ngrid)%accrimerainhail = micro_g(ngrid)%accrimerainhail + micro_g(ngrid)%rimerainhailr
+   micro_g(ngrid)%rimerainhailr = micro_g(ngrid)%rimerainhailr / dtlt
+endif
+if (allocated(micro_g(ngrid)%dust1cldrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accdust1cldr)) &
+      micro_g(ngrid)%accdust1cldr = micro_g(ngrid)%accdust1cldr + micro_g(ngrid)%dust1cldrr
+   micro_g(ngrid)%dust1cldrr = micro_g(ngrid)%dust1cldrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%dust2cldrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accdust2cldr)) &
+      micro_g(ngrid)%accdust2cldr = micro_g(ngrid)%accdust2cldr + micro_g(ngrid)%dust2cldrr
+   micro_g(ngrid)%dust2cldrr = micro_g(ngrid)%dust2cldrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%dust1drzrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accdust1drzr)) &
+      micro_g(ngrid)%accdust1drzr = micro_g(ngrid)%accdust1drzr + micro_g(ngrid)%dust1drzrr
+   micro_g(ngrid)%dust1drzrr = micro_g(ngrid)%dust1drzrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%dust2drzrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accdust2drzr)) &
+      micro_g(ngrid)%accdust2drzr = micro_g(ngrid)%accdust2drzr + micro_g(ngrid)%dust2drzrr
+   micro_g(ngrid)%dust2drzrr = micro_g(ngrid)%dust2drzrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%regen1cldrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accregen1cldr)) &
+      micro_g(ngrid)%accregen1cldr = micro_g(ngrid)%accregen1cldr + micro_g(ngrid)%regen1cldrr
+   micro_g(ngrid)%regen1cldrr = micro_g(ngrid)%regen1cldrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%regen2cldrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accregen2cldr)) &
+      micro_g(ngrid)%accregen2cldr = micro_g(ngrid)%accregen2cldr + micro_g(ngrid)%regen2cldrr
+   micro_g(ngrid)%regen2cldrr = micro_g(ngrid)%regen2cldrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%regen1drzrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accregen1drzr)) &
+      micro_g(ngrid)%accregen1drzr = micro_g(ngrid)%accregen1drzr + micro_g(ngrid)%regen1drzrr
+   micro_g(ngrid)%regen1drzrr = micro_g(ngrid)%regen1drzrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%regen2drzrr)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accregen2drzr)) &
+      micro_g(ngrid)%accregen2drzr = micro_g(ngrid)%accregen2drzr + micro_g(ngrid)%regen2drzrr
+   micro_g(ngrid)%regen2drzrr = micro_g(ngrid)%regen2drzrr / dtlt
+endif
+if (allocated(micro_g(ngrid)%aggregater)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accaggregate)) &
+      micro_g(ngrid)%accaggregate = micro_g(ngrid)%accaggregate + micro_g(ngrid)%aggregater
+   micro_g(ngrid)%aggregater = micro_g(ngrid)%aggregater / dtlt
+endif
+if (allocated(micro_g(ngrid)%melticer)) then
+   if (imbudgetacc == 1 .and. allocated(micro_g(ngrid)%accmeltice)) &
+      micro_g(ngrid)%accmeltice = micro_g(ngrid)%accmeltice + micro_g(ngrid)%melticer
+   micro_g(ngrid)%melticer = micro_g(ngrid)%melticer / dtlt
+endif
+
+return
+END SUBROUTINE finish_bin_budgets
 
 !##############################################################################
 Subroutine adj1_bin (m1,m2,m3,rtp,micro)
@@ -1336,36 +1837,36 @@ else
 endif
 
 if (imbudget >= 1) then
-   micro_g(ngrid)%vapliqt(k,i,j) = micro_g(ngrid)%vapliqt(k,i,j) + &
+   micro_g(ngrid)%vapliqr(k,i,j) = micro_g(ngrid)%vapliqr(k,i,j) + &
       plusminus * sum_mass(ff1r,xl(:),dens,1,nkr)
 
    if(iceprocs.eq.1) &
-      micro_g(ngrid)%vapicet(k,i,j) = micro_g(ngrid)%vapicet(k,i,j) + plusminus * &
+      micro_g(ngrid)%vapicer(k,i,j) = micro_g(ngrid)%vapicer(k,i,j) + plusminus * &
           sum_mass(ff2r(:,1)+ff2r(:,2)+ff2r(:,3)+ff3r+ff4r+ff5r,xs,dens,1,nkr)
 endif
 if (imbudget >= 2) then
-   ! micro_g(ngrid)%vapcldt(k,i,j) = micro_g(ngrid)%vapcldt(k,i,j) +  &
+   ! micro_g(ngrid)%vapcldr(k,i,j) = micro_g(ngrid)%vapcldr(k,i,j) +  &
    !              plusminus * sum_mass(ff1r,xl,dens,1,krdrop-1)
-   ! micro_g(ngrid)%vapraint(k,i,j) = micro_g(ngrid)%vapraint(k,i,j) + &
+   ! micro_g(ngrid)%vaprainr(k,i,j) = micro_g(ngrid)%vaprainr(k,i,j) + &
    !              plusminus * sum_mass(ff1r,xl,dens,krdrop,nkr)
-    micro_g(ngrid)%cld2raint(k,i,j) = micro_g(ngrid)%cld2raint(k,i,j) + &
+    micro_g(ngrid)%cld2rainr(k,i,j) = micro_g(ngrid)%cld2rainr(k,i,j) + &
                   plusminus * sum_mass(ff1r,xl,dens,krdrop,nkr) + &
-                  plusminus * -1. * micro_g(ngrid)%vapraint(k,i,j)
+                  plusminus * -1. * micro_g(ngrid)%vaprainr(k,i,j)
 
     if(iceprocs.eq.1) then
        if (ipris > 0) &
-       micro_g(ngrid)%vapprist(k,i,j) = micro_g(ngrid)%vapprist(k,i,j) + &
+       micro_g(ngrid)%vapprisr(k,i,j) = micro_g(ngrid)%vapprisr(k,i,j) + &
                       plusminus * sum_pris(ff2r,dens)
        if (ipris > 0) &
-       micro_g(ngrid)%vapsnowt(k,i,j) = micro_g(ngrid)%vapsnowt(k,i,j) + &
+       micro_g(ngrid)%vapsnowr(k,i,j) = micro_g(ngrid)%vapsnowr(k,i,j) + &
                       plusminus * sum_snow(ff2r,dens)
-       micro_g(ngrid)%vapaggrt(k,i,j) = micro_g(ngrid)%vapaggrt(k,i,j) + &
+       micro_g(ngrid)%vapaggrr(k,i,j) = micro_g(ngrid)%vapaggrr(k,i,j) + &
                       plusminus * sum_mass(ff3r,xs,dens,1,nkr)
        if (igraup > 0) &
-       micro_g(ngrid)%vapgraut(k,i,j) = micro_g(ngrid)%vapgraut(k,i,j) + &
+       micro_g(ngrid)%vapgraur(k,i,j) = micro_g(ngrid)%vapgraur(k,i,j) + &
                       plusminus * sum_mass(ff4r,xg,dens,1,nkr)
        if (ihail > 0) &
-       micro_g(ngrid)%vaphailt(k,i,j) = micro_g(ngrid)%vaphailt(k,i,j) + &
+       micro_g(ngrid)%vaphailr(k,i,j) = micro_g(ngrid)%vaphailr(k,i,j) + &
                       plusminus * sum_mass(ff5r,xh,dens,1,nkr)
     endif
 endif
@@ -1408,18 +1909,13 @@ else
 endif
 
 if (imbudget >= 1) then
-   micro_g(ngrid)%latheatvap(k,i,j) = micro_g(ngrid)%latheatvap(k,i,j) + &
+   micro_g(ngrid)%latheatvapr(k,i,j) = micro_g(ngrid)%latheatvapr(k,i,j) + &
       plusminus * alvl * fac * sum_mass(ff1r,xl(:),dens,1,nkr) 
 
    if(iceprocs.eq.1) &
-      micro_g(ngrid)%latheatvap(k,i,j) = micro_g(ngrid)%latheatvap(k,i,j) + &
+      micro_g(ngrid)%latheatvapr(k,i,j) = micro_g(ngrid)%latheatvapr(k,i,j) + &
          plusminus * alvi * fac * &
          sum_mass(ff2r(:,1)+ff2r(:,2)+ff2r(:,3)+ff3r+ff4r+ff5r,xs,dens,1,nkr) 
-endif
-
-if (imbudget >=1 .and. plusminus .eq. 1) then
-   micro_g(ngrid)%latheatvapt(k,i,j) = micro_g(ngrid)%latheatvapt(k,i,j) + &
-                                       micro_g(ngrid)%latheatvap(k,i,j)
 endif
 
 return
@@ -1459,13 +1955,8 @@ else
 endif
 
 if (imbudget >= 1 .and. iceprocs == 1) then
-   micro_g(ngrid)%latheatfrz(k,i,j) = micro_g(ngrid)%latheatfrz(k,i,j) + &
+   micro_g(ngrid)%latheatfrzr(k,i,j) = micro_g(ngrid)%latheatfrzr(k,i,j) + &
       plusminus * (-1.) * alli * fac * sum_mass(ff1r,xl(:),dens,1,nkr) 
-endif
-
-if (imbudget >=1 .and. iceprocs == 1 .and. plusminus .eq. 1) then
-   micro_g(ngrid)%latheatfrzt(k,i,j) = micro_g(ngrid)%latheatfrzt(k,i,j) + &
-                                       micro_g(ngrid)%latheatfrz(k,i,j)
 endif
 
 return
