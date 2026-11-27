@@ -1022,6 +1022,15 @@ if(imbudget>=2) then
   CALL store_budget_rate (m1,dtlt,xpsxferm,micro%psxfermr(1,i,j))
   CALL store_budget_rate (m1,dtlt,xpsxfernpris,micro%psxfernprisr(1,i,j))
   CALL store_budget_rate (m1,dtlt,xpsxfernsnow,micro%psxfernsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewn,micro%gnewnr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewnpris,micro%gnewnprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewnsnow,micro%gnewnsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewnaggr,micro%gnewnaggrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewnrime,micro%gnewnrimer(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewmpris,micro%gnewmprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewmsnow,micro%gnewmsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewmaggr,micro%gnewmaggrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xgnewmrime,micro%gnewmrimer(1,i,j))
   if(imbudgetacc==1) then
     CALL add_to_budget_total (m1,xinuchomr,micro%accinuchomr(1,i,j))
     CALL add_to_budget_total (m1,xinuccontr,micro%accinuccontr(1,i,j))
@@ -1086,6 +1095,15 @@ if(imbudget>=2) then
     CALL add_to_budget_total (m1,xpsxferm,micro%accpsxferm(1,i,j))
     CALL add_to_budget_total (m1,xpsxfernpris,micro%accpsxfernpris(1,i,j))
     CALL add_to_budget_total (m1,xpsxfernsnow,micro%accpsxfernsnow(1,i,j))
+    CALL add_to_budget_total (m1,xgnewn,micro%accgnewn(1,i,j))
+    CALL add_to_budget_total (m1,xgnewnpris,micro%accgnewnpris(1,i,j))
+    CALL add_to_budget_total (m1,xgnewnsnow,micro%accgnewnsnow(1,i,j))
+    CALL add_to_budget_total (m1,xgnewnaggr,micro%accgnewnaggr(1,i,j))
+    CALL add_to_budget_total (m1,xgnewnrime,micro%accgnewnrime(1,i,j))
+    CALL add_to_budget_total (m1,xgnewmpris,micro%accgnewmpris(1,i,j))
+    CALL add_to_budget_total (m1,xgnewmsnow,micro%accgnewmsnow(1,i,j))
+    CALL add_to_budget_total (m1,xgnewmaggr,micro%accgnewmaggr(1,i,j))
+    CALL add_to_budget_total (m1,xgnewmrime,micro%accgnewmrime(1,i,j))
   endif
 endif
 if(imbudget==3 .and. idust>=1) then

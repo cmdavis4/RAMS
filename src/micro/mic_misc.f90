@@ -587,6 +587,15 @@ if(imbudget>=2) then
    xpsxferm(k) = 0.
    xpsxfernpris(k) = 0.
    xpsxfernsnow(k) = 0.
+   xgnewn(k) = 0.
+   xgnewnpris(k) = 0.
+   xgnewnsnow(k) = 0.
+   xgnewnaggr(k) = 0.
+   xgnewnrime(k) = 0.
+   xgnewmpris(k) = 0.
+   xgnewmsnow(k) = 0.
+   xgnewmaggr(k) = 0.
+   xgnewmrime(k) = 0.
  enddo
 endif
 if(imbudget==3 .and. idust>=1) then
