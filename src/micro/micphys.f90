@@ -142,6 +142,11 @@ real, dimension(nzpmax) :: xinuchomr,xinuccontr,xinucifnr,xinuchazr     &
 real, dimension(nzpmax) :: xsipnum,xsipmass,xhnewn                    &
 ,xhnewnpris,xhnewnsnow,xhnewnaggr,xhnewngrau,xhnewnrime              &
 ,xhnewmpris,xhnewmsnow,xhnewmaggr,xhnewmgrau,xhnewmrime
+!New graupel (imbudget>=2): number [#/kg] and mass [kg/kg] made during one
+!step, by every route and by route
+real, dimension(nzpmax) :: xgnewn                                     &
+,xgnewnpris,xgnewnsnow,xgnewnaggr,xgnewnrime                         &
+,xgnewmpris,xgnewmsnow,xgnewmaggr,xgnewmrime
 !Pristine ice -> snow conversion by vapor growth (psxfer), imbudget>=2:
 !mass, pristine number lost and snow number gained during one step
 real, dimension(nzpmax) :: xpsxferm,xpsxfernpris,xpsxfernsnow

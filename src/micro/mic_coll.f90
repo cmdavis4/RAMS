@@ -584,6 +584,13 @@ endif
      * ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
    xhnewmrime(k) = xhnewmrime(k) + (xtoz + ytoz) * budget_scalet
  endif
+ !Budget: snow or aggregates that keep rimed liquid become new graupel
+ !(number, and the cloud and ice mass that goes to graupel)
+ if(imbudget >= 2 .and. (lcat.eq.4 .or. lcat.eq.5) .and. ccat.eq.6) then
+   xgnewnrime(k) = xgnewnrime(k) + budget_scalet &
+     * ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
+   xgnewmrime(k) = xgnewmrime(k) + (xtoz + ytoz) * budget_scalet
+ endif
 
 endif !if cloud mean mass is greater than min threshold
 endif !if cloud mixing ratio greater than min threshold
@@ -1164,6 +1171,14 @@ if(rx(k,mx) .ge. rxmin .and. rx(k,my) .ge. rxmin) then
      xhnewmrime(k) = xhnewmrime(k) + rfinlz * budget_scalet
    endif
 
+   !Budget: snow or aggregates that keep rimed liquid become new graupel
+   if (imbudget >= 2 .and. (my .eq. 4 .or. my .eq. 5) .and. mz .eq. 6) then
+     if (jnmb(mx) >= 5 .or. jnmb(my) >= 5) xgnewnrime(k) = xgnewnrime(k) &
+        + budget_scalet * (rfinlz - xtoz) * min(colnum,cx(k,my)) &
+        / max(1.0e-20,rcy)
+     xgnewmrime(k) = xgnewmrime(k) + rfinlz * budget_scalet
+   endif
+
 ! BUT NEED TO CHANGE THE ABOVE FOR 177 COLLECTION BECAUSE X = Y
 
 endif
@@ -1199,7 +1214,7 @@ real :: c1,tabvalx,rcx,tabvaly,rcy,tabvaln,colnum,colnumx,colnumy,coalnum  &
 real, dimension(m1) :: dn0
 real, dimension(16) :: alpha,beta
 real :: cfinlzMY05,tmp1,tmp2,tmp3,denr,dens,deng,denz,denh,pwcoef,dmzz &
-  ,dmeanr,dmeany,dengh,densg,ansn,ansr,hailstarts
+  ,dmeanr,dmeany,dengh,densg,ansn,ansr,hailstarts,graupstarts
 
 !            1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16 
 data alpha /00.,00., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.,00./
@@ -1450,6 +1465,28 @@ do k = k1,k2
          elseif (my == 6) then
             xhnewngrau(k) = xhnewngrau(k) + hailstarts * budget_scalet
             xhnewmgrau(k) = xhnewmgrau(k) + rfinlz * budget_scalet
+         endif
+      endif
+
+      !Budget: new graupel from rain-ice collisions, by the collected ice
+      !species. These are the collisions whose mixed density falls in the
+      !graupel range. Number is what the enxfer above sends to graupel; mass
+      !is the rain and ice that go into the new graupel.
+      if (imbudget >= 2 .and. mz == 6 .and. my /= 6) then
+         if (jnmb(mx) >= 5) then
+            graupstarts = min(cfinlzMY05,cfinlz)
+         else
+            graupstarts = 0.
+         endif
+         if (my == 3) then
+            xgnewnpris(k) = xgnewnpris(k) + graupstarts * budget_scalet
+            xgnewmpris(k) = xgnewmpris(k) + rfinlz * budget_scalet
+         elseif (my == 4) then
+            xgnewnsnow(k) = xgnewnsnow(k) + graupstarts * budget_scalet
+            xgnewmsnow(k) = xgnewmsnow(k) + rfinlz * budget_scalet
+         elseif (my == 5) then
+            xgnewnaggr(k) = xgnewnaggr(k) + graupstarts * budget_scalet
+            xgnewmaggr(k) = xgnewmaggr(k) + rfinlz * budget_scalet
          endif
       endif
 
@@ -1778,8 +1815,8 @@ do lcat = 1,8
    endif
 enddo
 
-!Budget: rime splinters (cloud to pristine ice) and new hailstones (any
-!category to hail). Read after the limiters above, so these are the
+!Budget: rime splinters (cloud to pristine ice), new hailstones (any
+!category to hail) and new graupel (any category to graupel). Read after the limiters above, so these are the
 !transfers the model applied. Every enxfer and rxfer is zeroed for
 !k = 2..m1-1 at the start of each step, so the whole column is summed.
 if (imbudget >= 2) then
@@ -1798,6 +1835,15 @@ if (imbudget >= 2) then
          if (lcat /= 7 .and. jnmb(lcat) >= 1) then
             do k = 2,m1-1
                xhnewn(k) = xhnewn(k) + enxfer(k,lcat,7) * budget_scalet
+            enddo
+         endif
+      enddo
+   endif
+   if (jnmb(6) >= 1) then
+      do lcat = 1,8
+         if (lcat /= 6 .and. jnmb(lcat) >= 1) then
+            do k = 2,m1-1
+               xgnewn(k) = xgnewn(k) + enxfer(k,lcat,6) * budget_scalet
             enddo
          endif
       enddo
