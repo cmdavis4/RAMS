@@ -80,32 +80,53 @@ must check `allocated()` first.
 
 ## Old names and new names
 
-The old `*T` totals were reset after every state-file write, so their values
-depended on `FRQSTATE`. The old `LATHEATVAP` and `LATHEATFRZ` were in K per
-step. All of them are replaced as follows:
+This branch is upstream RAMS (6.4.00 and later) with the cumulus_main
+changes rebased on top. Upstream renamed and split many budget processes, so
+the process list below is upstream's. Each upstream total `<NAME>T` was reset
+after every state-file write, and the old `LATHEATVAP` and `LATHEATFRZ` were in
+K per step. They are replaced as follows:
 
-| Old output | Rate (always, when gated on) | Run total (IMBUDGETACC=1) | Gate |
+| Upstream output | Rate (always, when gated on) | Run total (IMBUDGETACC=1) | Gate |
 |---|---|---|---|
 | `LATHEATVAP` (K/step) and `LATHEATVAPT` | `LATHEATVAPR` | `ACCLATHEATVAP` | IMBUDGET>=1 |
 | `LATHEATFRZ` (K/step) and `LATHEATFRZT` | `LATHEATFRZR` | `ACCLATHEATFRZ` | IMBUDGET>=1 |
 | `NUCCLDRT` | `NUCCLDRR` | `ACCNUCCLDR` | IMBUDGET>=1 |
-| `CLD2RAINT` | `CLD2RAINR` | `ACCCLD2RAIN` | IMBUDGET>=1 |
-| `ICE2RAINT` | `ICE2RAINR` | `ACCICE2RAIN` | IMBUDGET>=1 |
+| `NUCCLDCT` | `NUCCLDCR` | `ACCNUCCLDC` | IMBUDGET>=1 |
 | `NUCICERT` | `NUCICERR` | `ACCNUCICER` | IMBUDGET>=1 |
+| `NUCICECT` | `NUCICECR` | `ACCNUCICEC` | IMBUDGET>=1 |
 | `VAPLIQT` | `VAPLIQR` | `ACCVAPLIQ` | IMBUDGET>=1 |
 | `VAPICET` | `VAPICER` | `ACCVAPICE` | IMBUDGET>=1 |
 | `EVAPLIQT` | `EVAPLIQR` | `ACCEVAPLIQ` | IMBUDGET>=1 |
 | `EVAPICET` | `EVAPICER` | `ACCEVAPICE` | IMBUDGET>=1 |
-| `FREEZINGT` | `FREEZINGR` | `ACCFREEZING` | IMBUDGET>=1 |
-| `MELTINGT` | `MELTINGR` | `ACCMELTING` | IMBUDGET>=1 |
-| `MELTICET` | `MELTICER` | `ACCMELTICE` | IMBUDGET>=1 |
+| `MELT2LIQTHERMT` | `MELT2LIQTHERMR` | `ACCMELT2LIQTHERM` | IMBUDGET>=1 |
+| `MELT2RAINCOLT` | `MELT2RAINCOLR` | `ACCMELT2RAINCOL` | IMBUDGET>=1 |
+| `MELTVAPT` | `MELTVAPR` | `ACCMELTVAP` | IMBUDGET>=1 |
+| `MELTCOLMELTT` | `MELTCOLMELTR` | `ACCMELTCOLMELT` | IMBUDGET>=1 |
+| `FREEZVAPT` | `FREEZVAPR` | `ACCFREEZVAP` | IMBUDGET>=1 |
+| `FREEZCOLMELTT` | `FREEZCOLMELTR` | `ACCFREEZCOLMELT` | IMBUDGET>=1 |
+| `FREEZICENUCT` | `FREEZICENUCR` | `ACCFREEZICENUC` | IMBUDGET>=1 |
+| `CLD2RAINT` | `CLD2RAINR` | `ACCCLD2RAIN` | IMBUDGET>=1 |
+| `CLD2DRIZT` | `CLD2DRIZR` | `ACCCLD2DRIZ` | IMBUDGET>=1 |
+| `DRZ2RAINT` | `DRZ2RAINR` | `ACCDRZ2RAIN` | IMBUDGET>=1 |
 | `RIMECLDT` | `RIMECLDR` | `ACCRIMECLD` | IMBUDGET>=1 |
-| `RAIN2ICET` | `RAIN2ICER` | `ACCRAIN2ICE` | IMBUDGET>=1 |
-| `AGGREGATET` | `AGGREGATER` | `ACCAGGREGATE` | IMBUDGET>=1 |
+| `RIMEDRZT` | `RIMEDRZR` | `ACCRIMEDRZ` | IMBUDGET>=1 |
+| `RIMERAINT` | `RIMERAINR` | `ACCRIMERAIN` | IMBUDGET>=1 |
+| `AGGRSELFPRIST` | `AGGRSELFPRISR` | `ACCAGGRSELFPRIS` | IMBUDGET>=1 |
+| `AGGRSELFSNOWT` | `AGGRSELFSNOWR` | `ACCAGGRSELFSNOW` | IMBUDGET>=1 |
+| `AGGRPSPRIST` | `AGGRPSPRISR` | `ACCAGGRPSPRIS` | IMBUDGET>=1 |
+| `AGGRPSSNOWT` | `AGGRPSSNOWR` | `ACCAGGRPSSNOW` | IMBUDGET>=1 |
+| `RAINBREAKUPT` | `RAINBREAKUPR` | `ACCRAINBREAKUP` | IMBUDGET>=1 |
+| `CLDSIPHMT` | `CLDSIPHMR` | `ACCCLDSIPHM` | IMBUDGET>=1 |
+| `DRZSIPHMT` | `DRZSIPHMR` | `ACCDRZSIPHM` | IMBUDGET>=1 |
+| `RAINSHEDT` | `RAINSHEDR` | `ACCRAINSHED` | IMBUDGET>=1 |
 | `INUCHOMRT` | `INUCHOMRR` | `ACCINUCHOMR` | IMBUDGET>=2 |
 | `INUCCONTRT` | `INUCCONTRR` | `ACCINUCCONTR` | IMBUDGET>=2 |
 | `INUCIFNRT` | `INUCIFNRR` | `ACCINUCIFNR` | IMBUDGET>=2 |
 | `INUCHAZRT` | `INUCHAZRR` | `ACCINUCHAZR` | IMBUDGET>=2 |
+| `INUCHOMCT` | `INUCHOMCR` | `ACCINUCHOMC` | IMBUDGET>=2 |
+| `INUCCONTCT` | `INUCCONTCR` | `ACCINUCCONTC` | IMBUDGET>=2 |
+| `INUCIFNCT` | `INUCIFNCR` | `ACCINUCIFNC` | IMBUDGET>=2 |
+| `INUCHAZCT` | `INUCHAZCR` | `ACCINUCHAZC` | IMBUDGET>=2 |
 | `VAPCLDT` | `VAPCLDR` | `ACCVAPCLD` | IMBUDGET>=2 |
 | `VAPRAINT` | `VAPRAINR` | `ACCVAPRAIN` | IMBUDGET>=2 |
 | `VAPPRIST` | `VAPPRISR` | `ACCVAPPRIS` | IMBUDGET>=2 |
@@ -122,23 +143,29 @@ step. All of them are replaced as follows:
 | `EVAPGRAUT` | `EVAPGRAUR` | `ACCEVAPGRAU` | IMBUDGET>=2 |
 | `EVAPHAILT` | `EVAPHAILR` | `ACCEVAPHAIL` | IMBUDGET>=2 |
 | `EVAPDRIZT` | `EVAPDRIZR` | `ACCEVAPDRIZ` | IMBUDGET>=2 |
-| `MELTPRIST` | `MELTPRISR` | `ACCMELTPRIS` | IMBUDGET>=2 |
-| `MELTSNOWT` | `MELTSNOWR` | `ACCMELTSNOW` | IMBUDGET>=2 |
-| `MELTAGGRT` | `MELTAGGRR` | `ACCMELTAGGR` | IMBUDGET>=2 |
-| `MELTGRAUT` | `MELTGRAUR` | `ACCMELTGRAU` | IMBUDGET>=2 |
-| `MELTHAILT` | `MELTHAILR` | `ACCMELTHAIL` | IMBUDGET>=2 |
+| `MELTPRISTHMT` | `MELTPRISTHMR` | `ACCMELTPRISTHM` | IMBUDGET>=2 |
+| `MELTSNOWTHMT` | `MELTSNOWTHMR` | `ACCMELTSNOWTHM` | IMBUDGET>=2 |
+| `MELTAGGRTHMT` | `MELTAGGRTHMR` | `ACCMELTAGGRTHM` | IMBUDGET>=2 |
+| `MELTGRAUTHMT` | `MELTGRAUTHMR` | `ACCMELTGRAUTHM` | IMBUDGET>=2 |
+| `MELTHAILTHMT` | `MELTHAILTHMR` | `ACCMELTHAILTHM` | IMBUDGET>=2 |
+| `MELTPRISCOLT` | `MELTPRISCOLR` | `ACCMELTPRISCOL` | IMBUDGET>=2 |
+| `MELTSNOWCOLT` | `MELTSNOWCOLR` | `ACCMELTSNOWCOL` | IMBUDGET>=2 |
+| `MELTAGGRCOLT` | `MELTAGGRCOLR` | `ACCMELTAGGRCOL` | IMBUDGET>=2 |
+| `MELTGRAUCOLT` | `MELTGRAUCOLR` | `ACCMELTGRAUCOL` | IMBUDGET>=2 |
+| `MELTHAILCOLT` | `MELTHAILCOLR` | `ACCMELTHAILCOL` | IMBUDGET>=2 |
 | `RIMECLDSNOWT` | `RIMECLDSNOWR` | `ACCRIMECLDSNOW` | IMBUDGET>=2 |
 | `RIMECLDAGGRT` | `RIMECLDAGGRR` | `ACCRIMECLDAGGR` | IMBUDGET>=2 |
 | `RIMECLDGRAUT` | `RIMECLDGRAUR` | `ACCRIMECLDGRAU` | IMBUDGET>=2 |
 | `RIMECLDHAILT` | `RIMECLDHAILR` | `ACCRIMECLDHAIL` | IMBUDGET>=2 |
-| `RAIN2PRT` | `RAIN2PRR` | `ACCRAIN2PR` | IMBUDGET>=2 |
-| `RAIN2SNT` | `RAIN2SNR` | `ACCRAIN2SN` | IMBUDGET>=2 |
-| `RAIN2AGT` | `RAIN2AGR` | `ACCRAIN2AG` | IMBUDGET>=2 |
-| `RAIN2GRT` | `RAIN2GRR` | `ACCRAIN2GR` | IMBUDGET>=2 |
-| `RAIN2HAT` | `RAIN2HAR` | `ACCRAIN2HA` | IMBUDGET>=2 |
-| `AGGRSELFPRIST` | `AGGRSELFPRISR` | `ACCAGGRSELFPRIS` | IMBUDGET>=2 |
-| `AGGRSELFSNOWT` | `AGGRSELFSNOWR` | `ACCAGGRSELFSNOW` | IMBUDGET>=2 |
-| `AGGRPRISSNOWT` | `AGGRPRISSNOWR` | `ACCAGGRPRISSNOW` | IMBUDGET>=2 |
+| `RIMEDRZSNOWT` | `RIMEDRZSNOWR` | `ACCRIMEDRZSNOW` | IMBUDGET>=2 |
+| `RIMEDRZAGGRT` | `RIMEDRZAGGRR` | `ACCRIMEDRZAGGR` | IMBUDGET>=2 |
+| `RIMEDRZGRAUT` | `RIMEDRZGRAUR` | `ACCRIMEDRZGRAU` | IMBUDGET>=2 |
+| `RIMEDRZHAILT` | `RIMEDRZHAILR` | `ACCRIMEDRZHAIL` | IMBUDGET>=2 |
+| `RIMERAINPRIST` | `RIMERAINPRISR` | `ACCRIMERAINPRIS` | IMBUDGET>=2 |
+| `RIMERAINSNOWT` | `RIMERAINSNOWR` | `ACCRIMERAINSNOW` | IMBUDGET>=2 |
+| `RIMERAINAGGRT` | `RIMERAINAGGRR` | `ACCRIMERAINAGGR` | IMBUDGET>=2 |
+| `RIMERAINGRAUT` | `RIMERAINGRAUR` | `ACCRIMERAINGRAU` | IMBUDGET>=2 |
+| `RIMERAINHAILT` | `RIMERAINHAILR` | `ACCRIMERAINHAIL` | IMBUDGET>=2 |
 | `DUST1CLDRT` | `DUST1CLDRR` | `ACCDUST1CLDR` | IMBUDGET=3, IDUST>=1 |
 | `DUST2CLDRT` | `DUST2CLDRR` | `ACCDUST2CLDR` | IMBUDGET=3, IDUST>=1 |
 | `DUST1DRZRT` | `DUST1DRZRR` | `ACCDUST1DRZR` | IMBUDGET=3, IDUST>=1 |
@@ -147,21 +174,39 @@ step. All of them are replaced as follows:
 | `REGEN2CLDRT` | `REGEN2CLDRR` | `ACCREGEN2CLDR` | IMBUDGET=3, ICCNLEV>=2 |
 | `REGEN1DRZRT` | `REGEN1DRZRR` | `ACCREGEN1DRZR` | IMBUDGET=3, ICCNLEV>=2 |
 | `REGEN2DRZRT` | `REGEN2DRZRR` | `ACCREGEN2DRZR` | IMBUDGET=3, ICCNLEV>=2 |
-| `NUCCLDCT` | `NUCCLDCR` | `ACCNUCCLDC` | LEVEL=4, IMBUDGET>=1 or 2 |
-| `NUCICECT` | `NUCICECR` | `ACCNUCICEC` | LEVEL=4, IMBUDGET>=1 or 2 |
-| `INUCHOMCT` | `INUCHOMCR` | `ACCINUCHOMC` | LEVEL=4, IMBUDGET>=1 or 2 |
-| `INUCIFNCT` | `INUCIFNCR` | `ACCINUCIFNC` | LEVEL=4, IMBUDGET>=1 or 2 |
-| `REGEN_AERO1_DN` | `REGEN_AERO1_NR` | `ACCREGEN_AERO1_N` | IMBUDGET>=1, ICCNLEV>=2 |
-| `REGEN_AERO1_DM` | `REGEN_AERO1_MR` | `ACCREGEN_AERO1_M` | IMBUDGET>=1, ICCNLEV>=2 |
-| `REGEN_AERO2_DN` | `REGEN_AERO2_NR` | `ACCREGEN_AERO2_N` | IMBUDGET>=1, ICCNLEV>=2 |
-| `REGEN_AERO2_DM` | `REGEN_AERO2_MR` | `ACCREGEN_AERO2_M` | IMBUDGET>=1, ICCNLEV>=2 |
+| `AGGREGATET` | `AGGREGATER` | `ACCAGGREGATE` | LEVEL=4 only |
+| `MELTICET` | `MELTICER` | `ACCMELTICE` | LEVEL=4 only |
+| `REGEN_AERO1_DN`, `_DM` (cumulus_main only) | `REGEN_AERO1_NR`, `_MR` | `ACCREGEN_AERO1_N`, `_M` | IMBUDGET>=1, ICCNLEV>=2 |
+| `REGEN_AERO2_DN`, `_DM` (cumulus_main only) | `REGEN_AERO2_NR`, `_MR` | `ACCREGEN_AERO2_N`, `_M` | IMBUDGET>=1, ICCNLEV>=2 |
 
 The bin microphysics allocates only a subset of these processes. See the
 `level == 4` block of `alloc_micro()` in `mem_micro.f90` for the exact set.
+Upstream's own definitions of each process are in
+`RAMS-VariableList-v6.4.00.pdf`.
 
-## Rime splinters and new hailstones
+### Names used on cumulus_main (and in output written by its builds)
 
-`IMBUDGET>=2` also writes how many ice particles two processes create. Neither
+Analysis code written for cumulus_main output uses the left column. The
+right column gives the output on this branch. "Split" means upstream
+divides the old process into the parts listed, so the old rate is their sum
+only where the parts do not overlap; check the definitions before summing.
+
+| cumulus_main rate | This branch |
+|---|---|
+| `ICE2RAINR` | split: `MELT2LIQTHERMR`, `MELT2RAINCOLR` |
+| `FREEZINGR` | split: `FREEZVAPR`, `FREEZCOLMELTR`, `FREEZICENUCR` |
+| `MELTINGR` | split: `MELTVAPR`, `MELTCOLMELTR` |
+| `MELTICER` | bulk: split as `ICE2RAINR`; bin: `MELTICER` |
+| `RAIN2ICER` | `RIMERAINR` |
+| `AGGREGATER` | bulk: split: `AGGRSELFPRISR`, `AGGRSELFSNOWR`, `AGGRPSPRISR`, `AGGRPSSNOWR`; bin: `AGGREGATER` |
+| `MELTPRISR`, `MELTSNOWR`, `MELTAGGRR`, `MELTGRAUR`, `MELTHAILR` | split: `MELT<X>THMR` (thermal melting) and `MELT<X>COLR` (melting in collisions), with `<X>` = `PRIS`, `SNOW`, `AGGR`, `GRAU`, `HAIL` |
+| `RAIN2PRR`, `RAIN2SNR`, `RAIN2AGR`, `RAIN2GRR`, `RAIN2HAR` | `RIMERAINPRISR`, `RIMERAINSNOWR`, `RIMERAINAGGRR`, `RIMERAINGRAUR`, `RIMERAINHAILR` |
+| `AGGRPRISSNOWR` | split: `AGGRPSPRISR`, `AGGRPSSNOWR` |
+| every other rate (`VAPLIQR`, `NUCICERR`, `RIMECLDHAILR`, `SIPNUMR`, `HNEW*R`, `PSXFER*R`, ...) | unchanged |
+
+## Rime splinters, new hailstones and new graupel
+
+`IMBUDGET>=2` also writes how many ice particles three processes create. None
 had any output before. Each rate has an `ACC<NAME>` run total, as above.
 
 | Rate | Units | What it counts |
@@ -174,6 +219,11 @@ had any output before. Each rate has an `ACC<NAME>` run total, as above.
 | `HNEWNAGGRR`, `HNEWMAGGRR` | #/kg/s, kg/kg/s | The same, rain that collects aggregates. |
 | `HNEWNGRAUR`, `HNEWMGRAUR` | #/kg/s, kg/kg/s | The same, rain that collects graupel. |
 | `HNEWNRIMER`, `HNEWMRIMER` | #/kg/s, kg/kg/s | Graupel that keeps rimed liquid and moves to hail. |
+| `GNEWNR` | #/kg/s | New graupel, by every route. |
+| `GNEWNPRISR`, `GNEWMPRISR` | #/kg/s, kg/kg/s | New graupel and its mass from rain that collects pristine ice, where the mixed density falls in the graupel range. |
+| `GNEWNSNOWR`, `GNEWMSNOWR` | #/kg/s, kg/kg/s | The same, rain that collects snow. |
+| `GNEWNAGGRR`, `GNEWMAGGRR` | #/kg/s, kg/kg/s | The same, rain that collects aggregates. |
+| `GNEWNRIMER`, `GNEWMRIMER` | #/kg/s, kg/kg/s | Snow or aggregates that keep rimed liquid and move to graupel. |
 | `PSXFERMR` | kg/kg/s | Mass that `psxfer()` moves from pristine ice to snow as crystals grow by vapor deposition. Negative when snow that sublimates moves back to pristine ice. |
 | `PSXFERNPRISR` | #/kg/s | Pristine-ice number that `psxfer()` removes (negative: adds). |
 | `PSXFERNSNOWR` | #/kg/s | Snow number that `psxfer()` adds (negative: removes). |
@@ -188,7 +238,7 @@ The mass of a new hailstone is the rain plus the ice that freeze into it.
 
 The rates come from two places, and the difference matters:
 
-- `SIPNUMR`, `SIPMASSR` and `HNEWNR` are read in `colxfers()`
+- `SIPNUMR`, `SIPMASSR`, `HNEWNR` and `GNEWNR` are read in `colxfers()`
   (`mic_coll.f90`) after its limiters. A limiter scales down transfers that
   would remove more of a category than exists. These three rates are therefore
   what the model applied.
