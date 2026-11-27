@@ -70,7 +70,8 @@ implicit none
       consw_mean,consw_vapor,consw_coll,consw_melt &
      ,consw_cldnuc,consw_icenuc,consw_sedim,consw_negadj &
      ,consn_mean,consn_vapor,consn_coll,consn_melt &
-     ,consn_cldnuc,consn_icenuc,consn_sedim,consn_negadj
+     ,consn_cldnuc,consn_icenuc,consn_sedim,consn_negadj &
+     ,consw_collzero,consn_collzero
 
    ! Variables to be dimensioned by (nxp,nyp)
    real, allocatable, dimension(:,:) :: &
@@ -204,6 +205,8 @@ implicit none
          allocate (micro%consn_icenuc(n2,n3))
          allocate (micro%consn_sedim(n2,n3))
          allocate (micro%consn_negadj(n2,n3))
+         allocate (micro%consw_collzero(n2,n3))
+         allocate (micro%consn_collzero(n2,n3))
          if(ipris>=5 .and. (iifn==1.or.iifn==2)) allocate (micro%cifnp(n1,n2,n3))
          if(idriz >= 1)  then
             allocate (micro%rdp(n1,n2,n3))
@@ -662,6 +665,8 @@ implicit none
    if (allocated(micro%consn_icenuc)) deallocate (micro%consn_icenuc)
    if (allocated(micro%consn_sedim)) deallocate (micro%consn_sedim)
    if (allocated(micro%consn_negadj)) deallocate (micro%consn_negadj)
+   if (allocated(micro%consw_collzero)) deallocate (micro%consw_collzero)
+   if (allocated(micro%consn_collzero)) deallocate (micro%consn_collzero)
    if (allocated(micro%accpp))   deallocate (micro%accpp)
    if (allocated(micro%accps))   deallocate (micro%accps)
    if (allocated(micro%accpa))   deallocate (micro%accpa)
@@ -1600,6 +1605,14 @@ npts=n2*n3
       CALL vtables2 (micro%consn_negadj(1,1),microm%consn_negadj(1,1)  &
                  ,ng, npts, imean,  &
                  'CONSN_NEGADJ :2:anal:mpti')
+   if (allocated(micro%consw_collzero)) &
+      CALL vtables2 (micro%consw_collzero(1,1),microm%consw_collzero(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSW_COLLZERO :2:anal:mpti')
+   if (allocated(micro%consn_collzero)) &
+      CALL vtables2 (micro%consn_collzero(1,1),microm%consn_collzero(1,1)  &
+                 ,ng, npts, imean,  &
+                 'CONSN_COLLZERO :2:anal:mpti')
    if (allocated(micro%accpp)) &
       CALL vtables2 (micro%accpp(1,1),microm%accpp(1,1)  &
                  ,ng, npts, imean,  &

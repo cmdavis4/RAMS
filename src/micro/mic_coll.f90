@@ -1663,6 +1663,9 @@ do lcat = 1,8
                cx(k,lcat) = cx(k,lcat) - enxfer(k,lcat,jcat)
                cx(k,jcat) = cx(k,jcat) + enxfer(k,lcat,jcat)
                if(rx(k,lcat)<=0.0 .or. cx(k,lcat)<=0.0) then
+                 !Audit test harness: mass and number that this zeroing deletes
+                 cons_dw(icons_collzero) = cons_dw(icons_collzero) + dble(max(0.,rx(k,lcat)))*dble(cons_colwt(k))
+                 cons_dn(icons_collzero) = cons_dn(icons_collzero) + dble(max(0.,cx(k,lcat)))*dble(cons_colwt(k))
                  rx(k,lcat)=0.0
                  cx(k,lcat)=0.0
                  qx(k,lcat)=0.0
