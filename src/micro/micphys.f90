@@ -103,43 +103,43 @@ real, dimension(ndccr,nrrcr,ndrcr,4) :: r1tabci,c1tabci,r2tabci,c2tabci &
 
 !******Variables Needed for COMPUTING BUDGETS ******************************
 !For imbudget>=1
-real, dimension(nzpmax) :: xlatheatvap,xlatheatfrz,xlatheatvapt,xlatheatfrzt &
-,xnuccldrt,xnuccldct,xnucicert,xnucicect                                  &
-,xvapliqt,xvapicet,xevapliqt,xevapicet                                    &
-,xmelt2liqthermt,xmelt2raincolt,xmeltvapt,xmeltcolmeltt                   &
-,xfreezvapt,xfreezcolmeltt,xfreezicenuct                                  &
-,xcld2raint,xcld2drizt,xdrz2raint                                         &
-,xrimecldt,xrimedrzt,xrimeraint                                           &
-,xaggrselfprist,xaggrselfsnowt,xaggrpsprist,xaggrpssnowt                  &
-,xrainbreakupt,xcldsiphmt,xdrzsiphmt,xrainshedt                           &
-,xcld2raint_tmp,xcld2drizt_tmp,xdrz2raint_tmp                             &
-,xcldsiphmt_tmp,xdrzsiphmt_tmp                                            &
-,xrimecldt_tmp,xrimedrzt_tmp                                              &
-,xaggrselfprist_tmp,xaggrselfsnowt_tmp,xaggrpsprist_tmp,xaggrpssnowt_tmp  &
-,xrimeraint_tmp
+real, dimension(nzpmax) :: xlatheatvap,xlatheatfrz &
+,xnuccldr,xnuccldc,xnucicer,xnucicec                                  &
+,xvapliq,xvapice,xevapliq,xevapice                                    &
+,xmelt2liqtherm,xmelt2raincol,xmeltvap,xmeltcolmelt                   &
+,xfreezvap,xfreezcolmelt,xfreezicenuc                                  &
+,xcld2rain,xcld2driz,xdrz2rain                                         &
+,xrimecld,xrimedrz,xrimerain                                           &
+,xaggrselfpris,xaggrselfsnow,xaggrpspris,xaggrpssnow                  &
+,xrainbreakup,xcldsiphm,xdrzsiphm,xrainshed                           &
+,xcld2rain_tmp,xcld2driz_tmp,xdrz2rain_tmp                             &
+,xcldsiphm_tmp,xdrzsiphm_tmp                                            &
+,xrimecld_tmp,xrimedrz_tmp                                              &
+,xaggrselfpris_tmp,xaggrselfsnow_tmp,xaggrpspris_tmp,xaggrpssnow_tmp  &
+,xrimerain_tmp
 
 !For imbudget>=2
-real, dimension(nzpmax) :: xinuchomrt,xinuccontrt,xinucifnrt,xinuchazrt     &
-,xinuchomct,xinuccontct,xinucifnct,xinuchazct                               &
-,xvapcldt,xvapraint,xvapprist,xvapsnowt                                     &
-,xvapaggrt,xvapgraut,xvaphailt,xvapdrizt                                    &
-,xevapcldt,xevapraint,xevapprist,xevapsnowt                                 &
-,xevapaggrt,xevapgraut,xevaphailt,xevapdrizt                                &
-,xmeltpristhmt,xmeltsnowthmt,xmeltaggrthmt,xmeltgrauthmt,xmelthailthmt      &
-,xmeltpriscolt,xmeltsnowcolt,xmeltaggrcolt,xmeltgraucolt,xmelthailcolt      &
-,xrimecldsnowt,xrimecldaggrt,xrimecldgraut,xrimecldhailt                    &
-,xrimedrzsnowt,xrimedrzaggrt,xrimedrzgraut,xrimedrzhailt                    &
-,xrimerainprist,xrimerainsnowt,xrimerainaggrt,xrimeraingraut,xrimerainhailt &
-,xmeltpriscolt_tmp,xmeltsnowcolt_tmp,xmeltaggrcolt_tmp                      &
-,xmeltgraucolt_tmp,xmelthailcolt_tmp                                        &
-,xrimecldsnowt_tmp,xrimecldaggrt_tmp,xrimecldgraut_tmp,xrimecldhailt_tmp    &
-,xrimedrzsnowt_tmp,xrimedrzaggrt_tmp,xrimedrzgraut_tmp,xrimedrzhailt_tmp    &
-,xrimerainprist_tmp,xrimerainsnowt_tmp,xrimerainaggrt_tmp                   &
-,xrimeraingraut_tmp,xrimerainhailt_tmp
+real, dimension(nzpmax) :: xinuchomr,xinuccontr,xinucifnr,xinuchazr     &
+,xinuchomc,xinuccontc,xinucifnc,xinuchazc                               &
+,xvapcld,xvaprain,xvappris,xvapsnow                                     &
+,xvapaggr,xvapgrau,xvaphail,xvapdriz                                    &
+,xevapcld,xevaprain,xevappris,xevapsnow                                 &
+,xevapaggr,xevapgrau,xevaphail,xevapdriz                                &
+,xmeltpristhm,xmeltsnowthm,xmeltaggrthm,xmeltgrauthm,xmelthailthm      &
+,xmeltpriscol,xmeltsnowcol,xmeltaggrcol,xmeltgraucol,xmelthailcol      &
+,xrimecldsnow,xrimecldaggr,xrimecldgrau,xrimecldhail                    &
+,xrimedrzsnow,xrimedrzaggr,xrimedrzgrau,xrimedrzhail                    &
+,xrimerainpris,xrimerainsnow,xrimerainaggr,xrimeraingrau,xrimerainhail &
+,xmeltpriscol_tmp,xmeltsnowcol_tmp,xmeltaggrcol_tmp                      &
+,xmeltgraucol_tmp,xmelthailcol_tmp                                        &
+,xrimecldsnow_tmp,xrimecldaggr_tmp,xrimecldgrau_tmp,xrimecldhail_tmp    &
+,xrimedrzsnow_tmp,xrimedrzaggr_tmp,xrimedrzgrau_tmp,xrimedrzhail_tmp    &
+,xrimerainpris_tmp,xrimerainsnow_tmp,xrimerainaggr_tmp                   &
+,xrimeraingrau_tmp,xrimerainhail_tmp
 
 !For imbudget>=3
-real, dimension(nzpmax) :: xdust1cldrt,xdust2cldrt,xdust1drzrt,xdust2drzrt
-real, dimension(nzpmax) :: xregen1cldrt,xregen2cldrt,xregen1drzrt,xregen2drzrt
+real, dimension(nzpmax) :: xdust1cldr,xdust2cldr,xdust1drzr,xdust2drzr
+real, dimension(nzpmax) :: xregen1cldr,xregen2cldr,xregen1drzr,xregen2drzr
 
 !******Variables Needed for BUBBLE SIMULATION ******************************
 integer :: ibubble,ibubgrd,ibdxia,ibdxiz,ibdyja,ibdyjz,ibdzk1,ibdzk2

@@ -652,6 +652,7 @@ Subroutine copyback (m1,k2,k3,i,j,micro)
 
 use mem_micro
 use micphys
+use mem_grid, only:dtlt
 
 implicit none
 
@@ -876,200 +877,260 @@ if (jnmb(8) >= 1) then
    if (jnmb(8) >= 5) CALL ae1kmic (2,dtop,micro%cdp(1,i,j),cx(1,8))  
 endif
 
-!Copyback Microphysical Budget Variables
-if(imbudget>=1)then
-  CALL ae1kmic (1,m1,micro%latheatvap(1,i,j),xlatheatvap(1))
-  CALL ae1kmic (1,m1,micro%latheatfrz(1,i,j),xlatheatfrz(1))
-  CALL ae1kmic (1,m1,micro%latheatvapt(1,i,j),xlatheatvapt(1))
-  CALL ae1kmic (1,m1,micro%latheatfrzt(1,i,j),xlatheatfrzt(1))
-  CALL ae1kmic (1,m1,micro%nuccldrt(1,i,j),xnuccldrt(1))
-  CALL ae1kmic (1,m1,micro%nuccldct(1,i,j),xnuccldct(1))
-  CALL ae1kmic (1,m1,micro%nucicert(1,i,j),xnucicert(1))
-  CALL ae1kmic (1,m1,micro%nucicect(1,i,j),xnucicect(1))
-  CALL ae1kmic (1,m1,micro%vapliqt(1,i,j),xvapliqt(1))
-  CALL ae1kmic (1,m1,micro%vapicet(1,i,j),xvapicet(1))
-  CALL ae1kmic (1,m1,micro%evapliqt(1,i,j),xevapliqt(1))
-  CALL ae1kmic (1,m1,micro%evapicet(1,i,j),xevapicet(1))
-  CALL ae1kmic (1,m1,micro%melt2liqthermt(1,i,j),xmelt2liqthermt(1))
-  CALL ae1kmic (1,m1,micro%melt2raincolt(1,i,j),xmelt2raincolt(1))
-  CALL ae1kmic (1,m1,micro%meltvapt(1,i,j),xmeltvapt(1))
-  CALL ae1kmic (1,m1,micro%meltcolmeltt(1,i,j),xmeltcolmeltt(1))
-  CALL ae1kmic (1,m1,micro%freezvapt(1,i,j),xfreezvapt(1))
-  CALL ae1kmic (1,m1,micro%freezcolmeltt(1,i,j),xfreezcolmeltt(1))
-  CALL ae1kmic (1,m1,micro%freezicenuct(1,i,j),xfreezicenuct(1))
-  CALL ae1kmic (1,m1,micro%cld2raint(1,i,j),xcld2raint(1))
-  CALL ae1kmic (1,m1,micro%cld2drizt(1,i,j),xcld2drizt(1))
-  CALL ae1kmic (1,m1,micro%drz2raint(1,i,j),xdrz2raint(1))
-  CALL ae1kmic (1,m1,micro%rimecldt(1,i,j),xrimecldt(1))
-  CALL ae1kmic (1,m1,micro%rimedrzt(1,i,j),xrimedrzt(1))
-  CALL ae1kmic (1,m1,micro%rimeraint(1,i,j),xrimeraint(1))
-  CALL ae1kmic (1,m1,micro%aggrselfprist(1,i,j),xaggrselfprist(1))
-  CALL ae1kmic (1,m1,micro%aggrselfsnowt(1,i,j),xaggrselfsnowt(1))
-  CALL ae1kmic (1,m1,micro%aggrpsprist(1,i,j),xaggrpsprist(1))
-  CALL ae1kmic (1,m1,micro%aggrpssnowt(1,i,j),xaggrpssnowt(1))
-  CALL ae1kmic (1,m1,micro%rainbreakupt(1,i,j),xrainbreakupt(1))
-  CALL ae1kmic (1,m1,micro%cldsiphmt(1,i,j),xcldsiphmt(1))
-  CALL ae1kmic (1,m1,micro%drzsiphmt(1,i,j),xdrzsiphmt(1))
-  CALL ae1kmic (1,m1,micro%rainshedt(1,i,j),xrainshedt(1))
+!Store the microphysics budgets of this column
+!Each x<name> holds the amount the process added during this step (see
+!range_check). Store it as a rate per second, and add it to the run total
+!only when run totals are switched on.
+if(imbudget>=1) then
+  CALL store_budget_rate (m1,dtlt,xlatheatvap,micro%latheatvapr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xlatheatfrz,micro%latheatfrzr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xnuccldr,micro%nuccldrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xnuccldc,micro%nuccldcr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xnucicer,micro%nucicerr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xnucicec,micro%nucicecr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvapliq,micro%vapliqr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvapice,micro%vapicer(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevapliq,micro%evapliqr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevapice,micro%evapicer(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmelt2liqtherm,micro%melt2liqthermr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmelt2raincol,micro%melt2raincolr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltvap,micro%meltvapr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltcolmelt,micro%meltcolmeltr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xfreezvap,micro%freezvapr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xfreezcolmelt,micro%freezcolmeltr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xfreezicenuc,micro%freezicenucr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xcld2rain,micro%cld2rainr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xcld2driz,micro%cld2drizr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xdrz2rain,micro%drz2rainr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimecld,micro%rimecldr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimedrz,micro%rimedrzr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimerain,micro%rimerainr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xaggrselfpris,micro%aggrselfprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xaggrselfsnow,micro%aggrselfsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xaggrpspris,micro%aggrpsprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xaggrpssnow,micro%aggrpssnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrainbreakup,micro%rainbreakupr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xcldsiphm,micro%cldsiphmr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xdrzsiphm,micro%drzsiphmr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrainshed,micro%rainshedr(1,i,j))
+  if(imbudgetacc==1) then
+    CALL add_to_budget_total (m1,xlatheatvap,micro%acclatheatvap(1,i,j))
+    CALL add_to_budget_total (m1,xlatheatfrz,micro%acclatheatfrz(1,i,j))
+    CALL add_to_budget_total (m1,xnuccldr,micro%accnuccldr(1,i,j))
+    CALL add_to_budget_total (m1,xnuccldc,micro%accnuccldc(1,i,j))
+    CALL add_to_budget_total (m1,xnucicer,micro%accnucicer(1,i,j))
+    CALL add_to_budget_total (m1,xnucicec,micro%accnucicec(1,i,j))
+    CALL add_to_budget_total (m1,xvapliq,micro%accvapliq(1,i,j))
+    CALL add_to_budget_total (m1,xvapice,micro%accvapice(1,i,j))
+    CALL add_to_budget_total (m1,xevapliq,micro%accevapliq(1,i,j))
+    CALL add_to_budget_total (m1,xevapice,micro%accevapice(1,i,j))
+    CALL add_to_budget_total (m1,xmelt2liqtherm,micro%accmelt2liqtherm(1,i,j))
+    CALL add_to_budget_total (m1,xmelt2raincol,micro%accmelt2raincol(1,i,j))
+    CALL add_to_budget_total (m1,xmeltvap,micro%accmeltvap(1,i,j))
+    CALL add_to_budget_total (m1,xmeltcolmelt,micro%accmeltcolmelt(1,i,j))
+    CALL add_to_budget_total (m1,xfreezvap,micro%accfreezvap(1,i,j))
+    CALL add_to_budget_total (m1,xfreezcolmelt,micro%accfreezcolmelt(1,i,j))
+    CALL add_to_budget_total (m1,xfreezicenuc,micro%accfreezicenuc(1,i,j))
+    CALL add_to_budget_total (m1,xcld2rain,micro%acccld2rain(1,i,j))
+    CALL add_to_budget_total (m1,xcld2driz,micro%acccld2driz(1,i,j))
+    CALL add_to_budget_total (m1,xdrz2rain,micro%accdrz2rain(1,i,j))
+    CALL add_to_budget_total (m1,xrimecld,micro%accrimecld(1,i,j))
+    CALL add_to_budget_total (m1,xrimedrz,micro%accrimedrz(1,i,j))
+    CALL add_to_budget_total (m1,xrimerain,micro%accrimerain(1,i,j))
+    CALL add_to_budget_total (m1,xaggrselfpris,micro%accaggrselfpris(1,i,j))
+    CALL add_to_budget_total (m1,xaggrselfsnow,micro%accaggrselfsnow(1,i,j))
+    CALL add_to_budget_total (m1,xaggrpspris,micro%accaggrpspris(1,i,j))
+    CALL add_to_budget_total (m1,xaggrpssnow,micro%accaggrpssnow(1,i,j))
+    CALL add_to_budget_total (m1,xrainbreakup,micro%accrainbreakup(1,i,j))
+    CALL add_to_budget_total (m1,xcldsiphm,micro%acccldsiphm(1,i,j))
+    CALL add_to_budget_total (m1,xdrzsiphm,micro%accdrzsiphm(1,i,j))
+    CALL add_to_budget_total (m1,xrainshed,micro%accrainshed(1,i,j))
+  endif
 endif
-if(imbudget>=2)then
-  CALL ae1kmic (1,m1,micro%inuchomrt(1,i,j),xinuchomrt(1))
-  CALL ae1kmic (1,m1,micro%inuccontrt(1,i,j),xinuccontrt(1))
-  CALL ae1kmic (1,m1,micro%inucifnrt(1,i,j),xinucifnrt(1))
-  CALL ae1kmic (1,m1,micro%inuchazrt(1,i,j),xinuchazrt(1))
-  CALL ae1kmic (1,m1,micro%inuchomct(1,i,j),xinuchomct(1))
-  CALL ae1kmic (1,m1,micro%inuccontct(1,i,j),xinuccontct(1))
-  CALL ae1kmic (1,m1,micro%inucifnct(1,i,j),xinucifnct(1))
-  CALL ae1kmic (1,m1,micro%inuchazct(1,i,j),xinuchazct(1))
-  CALL ae1kmic (1,m1,micro%vapcldt(1,i,j),xvapcldt(1))
-  CALL ae1kmic (1,m1,micro%vapraint(1,i,j),xvapraint(1))
-  CALL ae1kmic (1,m1,micro%vapprist(1,i,j),xvapprist(1))
-  CALL ae1kmic (1,m1,micro%vapsnowt(1,i,j),xvapsnowt(1))
-  CALL ae1kmic (1,m1,micro%vapaggrt(1,i,j),xvapaggrt(1))
-  CALL ae1kmic (1,m1,micro%vapgraut(1,i,j),xvapgraut(1))
-  CALL ae1kmic (1,m1,micro%vaphailt(1,i,j),xvaphailt(1))
-  CALL ae1kmic (1,m1,micro%vapdrizt(1,i,j),xvapdrizt(1))
-  CALL ae1kmic (1,m1,micro%evapcldt(1,i,j),xevapcldt(1))
-  CALL ae1kmic (1,m1,micro%evapraint(1,i,j),xevapraint(1))
-  CALL ae1kmic (1,m1,micro%evapprist(1,i,j),xevapprist(1))
-  CALL ae1kmic (1,m1,micro%evapsnowt(1,i,j),xevapsnowt(1))
-  CALL ae1kmic (1,m1,micro%evapaggrt(1,i,j),xevapaggrt(1))
-  CALL ae1kmic (1,m1,micro%evapgraut(1,i,j),xevapgraut(1))
-  CALL ae1kmic (1,m1,micro%evaphailt(1,i,j),xevaphailt(1))
-  CALL ae1kmic (1,m1,micro%evapdrizt(1,i,j),xevapdrizt(1))
-  CALL ae1kmic (1,m1,micro%meltpristhmt(1,i,j),xmeltpristhmt(1))
-  CALL ae1kmic (1,m1,micro%meltsnowthmt(1,i,j),xmeltsnowthmt(1))
-  CALL ae1kmic (1,m1,micro%meltaggrthmt(1,i,j),xmeltaggrthmt(1))
-  CALL ae1kmic (1,m1,micro%meltgrauthmt(1,i,j),xmeltgrauthmt(1))
-  CALL ae1kmic (1,m1,micro%melthailthmt(1,i,j),xmelthailthmt(1))
-  CALL ae1kmic (1,m1,micro%meltpriscolt(1,i,j),xmeltpriscolt(1))
-  CALL ae1kmic (1,m1,micro%meltsnowcolt(1,i,j),xmeltsnowcolt(1))
-  CALL ae1kmic (1,m1,micro%meltaggrcolt(1,i,j),xmeltaggrcolt(1))
-  CALL ae1kmic (1,m1,micro%meltgraucolt(1,i,j),xmeltgraucolt(1))
-  CALL ae1kmic (1,m1,micro%melthailcolt(1,i,j),xmelthailcolt(1))
-  CALL ae1kmic (1,m1,micro%rimecldsnowt(1,i,j),xrimecldsnowt(1))
-  CALL ae1kmic (1,m1,micro%rimecldaggrt(1,i,j),xrimecldaggrt(1))
-  CALL ae1kmic (1,m1,micro%rimecldgraut(1,i,j),xrimecldgraut(1))
-  CALL ae1kmic (1,m1,micro%rimecldhailt(1,i,j),xrimecldhailt(1))
-  CALL ae1kmic (1,m1,micro%rimedrzsnowt(1,i,j),xrimedrzsnowt(1))
-  CALL ae1kmic (1,m1,micro%rimedrzaggrt(1,i,j),xrimedrzaggrt(1))
-  CALL ae1kmic (1,m1,micro%rimedrzgraut(1,i,j),xrimedrzgraut(1))
-  CALL ae1kmic (1,m1,micro%rimedrzhailt(1,i,j),xrimedrzhailt(1))
-  CALL ae1kmic (1,m1,micro%rimerainprist(1,i,j),xrimerainprist(1))
-  CALL ae1kmic (1,m1,micro%rimerainsnowt(1,i,j),xrimerainsnowt(1))
-  CALL ae1kmic (1,m1,micro%rimerainaggrt(1,i,j),xrimerainaggrt(1))
-  CALL ae1kmic (1,m1,micro%rimeraingraut(1,i,j),xrimeraingraut(1))
-  CALL ae1kmic (1,m1,micro%rimerainhailt(1,i,j),xrimerainhailt(1))
+if(imbudget>=2) then
+  CALL store_budget_rate (m1,dtlt,xinuchomr,micro%inuchomrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xinuccontr,micro%inuccontrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xinucifnr,micro%inucifnrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xinuchazr,micro%inuchazrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xinuchomc,micro%inuchomcr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xinuccontc,micro%inuccontcr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xinucifnc,micro%inucifncr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xinuchazc,micro%inuchazcr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvapcld,micro%vapcldr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvaprain,micro%vaprainr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvappris,micro%vapprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvapsnow,micro%vapsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvapaggr,micro%vapaggrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvapgrau,micro%vapgraur(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvaphail,micro%vaphailr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xvapdriz,micro%vapdrizr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevapcld,micro%evapcldr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevaprain,micro%evaprainr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevappris,micro%evapprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevapsnow,micro%evapsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevapaggr,micro%evapaggrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevapgrau,micro%evapgraur(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevaphail,micro%evaphailr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xevapdriz,micro%evapdrizr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltpristhm,micro%meltpristhmr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltsnowthm,micro%meltsnowthmr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltaggrthm,micro%meltaggrthmr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltgrauthm,micro%meltgrauthmr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmelthailthm,micro%melthailthmr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltpriscol,micro%meltpriscolr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltsnowcol,micro%meltsnowcolr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltaggrcol,micro%meltaggrcolr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmeltgraucol,micro%meltgraucolr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xmelthailcol,micro%melthailcolr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimecldsnow,micro%rimecldsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimecldaggr,micro%rimecldaggrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimecldgrau,micro%rimecldgraur(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimecldhail,micro%rimecldhailr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimedrzsnow,micro%rimedrzsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimedrzaggr,micro%rimedrzaggrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimedrzgrau,micro%rimedrzgraur(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimedrzhail,micro%rimedrzhailr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimerainpris,micro%rimerainprisr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimerainsnow,micro%rimerainsnowr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimerainaggr,micro%rimerainaggrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimeraingrau,micro%rimeraingraur(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xrimerainhail,micro%rimerainhailr(1,i,j))
+  if(imbudgetacc==1) then
+    CALL add_to_budget_total (m1,xinuchomr,micro%accinuchomr(1,i,j))
+    CALL add_to_budget_total (m1,xinuccontr,micro%accinuccontr(1,i,j))
+    CALL add_to_budget_total (m1,xinucifnr,micro%accinucifnr(1,i,j))
+    CALL add_to_budget_total (m1,xinuchazr,micro%accinuchazr(1,i,j))
+    CALL add_to_budget_total (m1,xinuchomc,micro%accinuchomc(1,i,j))
+    CALL add_to_budget_total (m1,xinuccontc,micro%accinuccontc(1,i,j))
+    CALL add_to_budget_total (m1,xinucifnc,micro%accinucifnc(1,i,j))
+    CALL add_to_budget_total (m1,xinuchazc,micro%accinuchazc(1,i,j))
+    CALL add_to_budget_total (m1,xvapcld,micro%accvapcld(1,i,j))
+    CALL add_to_budget_total (m1,xvaprain,micro%accvaprain(1,i,j))
+    CALL add_to_budget_total (m1,xvappris,micro%accvappris(1,i,j))
+    CALL add_to_budget_total (m1,xvapsnow,micro%accvapsnow(1,i,j))
+    CALL add_to_budget_total (m1,xvapaggr,micro%accvapaggr(1,i,j))
+    CALL add_to_budget_total (m1,xvapgrau,micro%accvapgrau(1,i,j))
+    CALL add_to_budget_total (m1,xvaphail,micro%accvaphail(1,i,j))
+    CALL add_to_budget_total (m1,xvapdriz,micro%accvapdriz(1,i,j))
+    CALL add_to_budget_total (m1,xevapcld,micro%accevapcld(1,i,j))
+    CALL add_to_budget_total (m1,xevaprain,micro%accevaprain(1,i,j))
+    CALL add_to_budget_total (m1,xevappris,micro%accevappris(1,i,j))
+    CALL add_to_budget_total (m1,xevapsnow,micro%accevapsnow(1,i,j))
+    CALL add_to_budget_total (m1,xevapaggr,micro%accevapaggr(1,i,j))
+    CALL add_to_budget_total (m1,xevapgrau,micro%accevapgrau(1,i,j))
+    CALL add_to_budget_total (m1,xevaphail,micro%accevaphail(1,i,j))
+    CALL add_to_budget_total (m1,xevapdriz,micro%accevapdriz(1,i,j))
+    CALL add_to_budget_total (m1,xmeltpristhm,micro%accmeltpristhm(1,i,j))
+    CALL add_to_budget_total (m1,xmeltsnowthm,micro%accmeltsnowthm(1,i,j))
+    CALL add_to_budget_total (m1,xmeltaggrthm,micro%accmeltaggrthm(1,i,j))
+    CALL add_to_budget_total (m1,xmeltgrauthm,micro%accmeltgrauthm(1,i,j))
+    CALL add_to_budget_total (m1,xmelthailthm,micro%accmelthailthm(1,i,j))
+    CALL add_to_budget_total (m1,xmeltpriscol,micro%accmeltpriscol(1,i,j))
+    CALL add_to_budget_total (m1,xmeltsnowcol,micro%accmeltsnowcol(1,i,j))
+    CALL add_to_budget_total (m1,xmeltaggrcol,micro%accmeltaggrcol(1,i,j))
+    CALL add_to_budget_total (m1,xmeltgraucol,micro%accmeltgraucol(1,i,j))
+    CALL add_to_budget_total (m1,xmelthailcol,micro%accmelthailcol(1,i,j))
+    CALL add_to_budget_total (m1,xrimecldsnow,micro%accrimecldsnow(1,i,j))
+    CALL add_to_budget_total (m1,xrimecldaggr,micro%accrimecldaggr(1,i,j))
+    CALL add_to_budget_total (m1,xrimecldgrau,micro%accrimecldgrau(1,i,j))
+    CALL add_to_budget_total (m1,xrimecldhail,micro%accrimecldhail(1,i,j))
+    CALL add_to_budget_total (m1,xrimedrzsnow,micro%accrimedrzsnow(1,i,j))
+    CALL add_to_budget_total (m1,xrimedrzaggr,micro%accrimedrzaggr(1,i,j))
+    CALL add_to_budget_total (m1,xrimedrzgrau,micro%accrimedrzgrau(1,i,j))
+    CALL add_to_budget_total (m1,xrimedrzhail,micro%accrimedrzhail(1,i,j))
+    CALL add_to_budget_total (m1,xrimerainpris,micro%accrimerainpris(1,i,j))
+    CALL add_to_budget_total (m1,xrimerainsnow,micro%accrimerainsnow(1,i,j))
+    CALL add_to_budget_total (m1,xrimerainaggr,micro%accrimerainaggr(1,i,j))
+    CALL add_to_budget_total (m1,xrimeraingrau,micro%accrimeraingrau(1,i,j))
+    CALL add_to_budget_total (m1,xrimerainhail,micro%accrimerainhail(1,i,j))
+  endif
 endif
-if(imbudget==3 .and. idust>=1)then
-  CALL ae1kmic (1,m1,micro%dust1cldrt(1,i,j),xdust1cldrt(1))
-  CALL ae1kmic (1,m1,micro%dust2cldrt(1,i,j),xdust2cldrt(1))
-  CALL ae1kmic (1,m1,micro%dust1drzrt(1,i,j),xdust1drzrt(1))
-  CALL ae1kmic (1,m1,micro%dust2drzrt(1,i,j),xdust2drzrt(1))
-endif
-if(imbudget==3 .and. iccnlev>=2) then
-  CALL ae1kmic (1,m1,micro%regen1cldrt(1,i,j),xregen1cldrt(1))
-  CALL ae1kmic (1,m1,micro%regen2cldrt(1,i,j),xregen2cldrt(1))
-  CALL ae1kmic (1,m1,micro%regen1drzrt(1,i,j),xregen1drzrt(1))
-  CALL ae1kmic (1,m1,micro%regen2drzrt(1,i,j),xregen2drzrt(1))
-endif
-
-!Set Micro Budgets bottom level with first level above ground
-if(imbudget>=1)then
-  micro%latheatvap(1,i,j)      = micro%latheatvap(2,i,j)
-  micro%latheatfrz(1,i,j)      = micro%latheatfrz(2,i,j)
-  micro%latheatvapt(1,i,j)     = micro%latheatvapt(2,i,j)
-  micro%latheatfrzt(1,i,j)     = micro%latheatfrzt(2,i,j)
-  micro%nuccldrt(1,i,j)        = micro%nuccldrt(2,i,j)
-  micro%nuccldct(1,i,j)        = micro%nuccldct(2,i,j)
-  micro%nucicert(1,i,j)        = micro%nucicert(2,i,j)
-  micro%nucicect(1,i,j)        = micro%nucicect(2,i,j)
-  micro%vapliqt(1,i,j)         = micro%vapliqt(2,i,j)
-  micro%vapicet(1,i,j)         = micro%vapicet(2,i,j)
-  micro%evapliqt(1,i,j)        = micro%evapliqt(2,i,j)
-  micro%evapicet(1,i,j)        = micro%evapicet(2,i,j)
-  micro%melt2liqthermt(1,i,j)  = micro%melt2liqthermt(2,i,j)
-  micro%melt2raincolt(1,i,j)   = micro%melt2raincolt(2,i,j)
-  micro%meltvapt(1,i,j)        = micro%meltvapt(2,i,j)
-  micro%meltcolmeltt(1,i,j)    = micro%meltcolmeltt(2,i,j)
-  micro%freezvapt(1,i,j)       = micro%freezvapt(2,i,j)
-  micro%freezcolmeltt(1,i,j)   = micro%freezcolmeltt(2,i,j)
-  micro%freezicenuct(1,i,j)    = micro%freezicenuct(2,i,j)
-  micro%cld2raint(1,i,j)       = micro%cld2raint(2,i,j)
-  micro%cld2drizt(1,i,j)       = micro%cld2drizt(2,i,j)
-  micro%drz2raint(1,i,j)       = micro%drz2raint(2,i,j)
-  micro%rimecldt(1,i,j)        = micro%rimecldt(2,i,j)
-  micro%rimedrzt(1,i,j)        = micro%rimedrzt(2,i,j)
-  micro%rimeraint(1,i,j)       = micro%rimeraint(2,i,j)
-  micro%aggrselfprist(1,i,j)   = micro%aggrselfprist(2,i,j)
-  micro%aggrselfsnowt(1,i,j)   = micro%aggrselfsnowt(2,i,j)
-  micro%aggrpsprist(1,i,j)     = micro%aggrpsprist(2,i,j)
-  micro%aggrpssnowt(1,i,j)     = micro%aggrpssnowt(2,i,j)
-  micro%rainbreakupt(1,i,j)    = micro%rainbreakupt(2,i,j)
-  micro%cldsiphmt(1,i,j)       = micro%cldsiphmt(2,i,j)
-  micro%drzsiphmt(1,i,j)       = micro%drzsiphmt(2,i,j)
-  micro%rainshedt(1,i,j)       = micro%rainshedt(2,i,j)
-endif
-if(imbudget>=2)then
-  micro%inuchomrt(1,i,j)     = micro%inuchomrt(2,i,j)
-  micro%inuccontrt(1,i,j)    = micro%inuccontrt(2,i,j)
-  micro%inucifnrt(1,i,j)     = micro%inucifnrt(2,i,j)
-  micro%inuchazrt(1,i,j)     = micro%inuchazrt(2,i,j)
-  micro%inuchomct(1,i,j)     = micro%inuchomct(2,i,j)
-  micro%inuccontct(1,i,j)    = micro%inuccontct(2,i,j)
-  micro%inucifnct(1,i,j)     = micro%inucifnct(2,i,j)
-  micro%inuchazct(1,i,j)     = micro%inuchazct(2,i,j)
-  micro%vapcldt(1,i,j)       = micro%vapcldt(2,i,j)
-  micro%vapraint(1,i,j)      = micro%vapraint(2,i,j)
-  micro%vapprist(1,i,j)      = micro%vapprist(2,i,j)
-  micro%vapsnowt(1,i,j)      = micro%vapsnowt(2,i,j)
-  micro%vapaggrt(1,i,j)      = micro%vapaggrt(2,i,j)
-  micro%vapgraut(1,i,j)      = micro%vapgraut(2,i,j)
-  micro%vaphailt(1,i,j)      = micro%vaphailt(2,i,j)
-  micro%vapdrizt(1,i,j)      = micro%vapdrizt(2,i,j)
-  micro%evapcldt(1,i,j)      = micro%evapcldt(2,i,j)
-  micro%evapraint(1,i,j)     = micro%evapraint(2,i,j)
-  micro%evapprist(1,i,j)     = micro%evapprist(2,i,j)
-  micro%evapsnowt(1,i,j)     = micro%evapsnowt(2,i,j)
-  micro%evapaggrt(1,i,j)     = micro%evapaggrt(2,i,j)
-  micro%evapgraut(1,i,j)     = micro%evapgraut(2,i,j)
-  micro%evaphailt(1,i,j)     = micro%evaphailt(2,i,j)
-  micro%evapdrizt(1,i,j)     = micro%evapdrizt(2,i,j)
-  micro%meltpristhmt(1,i,j)  = micro%meltpristhmt(2,i,j)
-  micro%meltsnowthmt(1,i,j)  = micro%meltsnowthmt(2,i,j)
-  micro%meltaggrthmt(1,i,j)  = micro%meltaggrthmt(2,i,j)
-  micro%meltgrauthmt(1,i,j)  = micro%meltgrauthmt(2,i,j)
-  micro%melthailthmt(1,i,j)  = micro%melthailthmt(2,i,j)
-  micro%meltpriscolt(1,i,j)  = micro%meltpriscolt(2,i,j)
-  micro%meltsnowcolt(1,i,j)  = micro%meltsnowcolt(2,i,j)
-  micro%meltaggrcolt(1,i,j)  = micro%meltaggrcolt(2,i,j)
-  micro%meltgraucolt(1,i,j)  = micro%meltgraucolt(2,i,j)
-  micro%melthailcolt(1,i,j)  = micro%melthailcolt(2,i,j)
-  micro%rimecldsnowt(1,i,j)  = micro%rimecldsnowt(2,i,j)
-  micro%rimecldaggrt(1,i,j)  = micro%rimecldaggrt(2,i,j)
-  micro%rimecldgraut(1,i,j)  = micro%rimecldgraut(2,i,j)
-  micro%rimecldhailt(1,i,j)  = micro%rimecldhailt(2,i,j)
-  micro%rimerainprist(1,i,j) = micro%rimerainprist(2,i,j)
-  micro%rimerainsnowt(1,i,j) = micro%rimerainsnowt(2,i,j)
-  micro%rimerainaggrt(1,i,j) = micro%rimerainaggrt(2,i,j)
-  micro%rimeraingraut(1,i,j) = micro%rimeraingraut(2,i,j)
-  micro%rimerainhailt(1,i,j) = micro%rimerainhailt(2,i,j)
-endif
-if(imbudget==3 .and. idust>=1)then
-  micro%dust1cldrt(1,i,j)     = micro%dust1cldrt(2,i,j)
-  micro%dust2cldrt(1,i,j)     = micro%dust2cldrt(2,i,j)
-  micro%dust1drzrt(1,i,j)     = micro%dust1drzrt(2,i,j)
-  micro%dust2drzrt(1,i,j)     = micro%dust2drzrt(2,i,j)
+if(imbudget==3 .and. idust>=1) then
+  CALL store_budget_rate (m1,dtlt,xdust1cldr,micro%dust1cldrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xdust2cldr,micro%dust2cldrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xdust1drzr,micro%dust1drzrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xdust2drzr,micro%dust2drzrr(1,i,j))
+  if(imbudgetacc==1) then
+    CALL add_to_budget_total (m1,xdust1cldr,micro%accdust1cldr(1,i,j))
+    CALL add_to_budget_total (m1,xdust2cldr,micro%accdust2cldr(1,i,j))
+    CALL add_to_budget_total (m1,xdust1drzr,micro%accdust1drzr(1,i,j))
+    CALL add_to_budget_total (m1,xdust2drzr,micro%accdust2drzr(1,i,j))
+  endif
 endif
 if(imbudget==3 .and. iccnlev>=2) then
-  micro%regen1cldrt(1,i,j)    = micro%regen1cldrt(2,i,j)
-  micro%regen2cldrt(1,i,j)    = micro%regen2cldrt(2,i,j)
-  micro%regen1drzrt(1,i,j)    = micro%regen1drzrt(2,i,j)
-  micro%regen2drzrt(1,i,j)    = micro%regen2drzrt(2,i,j)
+  CALL store_budget_rate (m1,dtlt,xregen1cldr,micro%regen1cldrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xregen2cldr,micro%regen2cldrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xregen1drzr,micro%regen1drzrr(1,i,j))
+  CALL store_budget_rate (m1,dtlt,xregen2drzr,micro%regen2drzrr(1,i,j))
+  if(imbudgetacc==1) then
+    CALL add_to_budget_total (m1,xregen1cldr,micro%accregen1cldr(1,i,j))
+    CALL add_to_budget_total (m1,xregen2cldr,micro%accregen2cldr(1,i,j))
+    CALL add_to_budget_total (m1,xregen1drzr,micro%accregen1drzr(1,i,j))
+    CALL add_to_budget_total (m1,xregen2drzr,micro%accregen2drzr(1,i,j))
+  endif
 endif
 
 return
 END SUBROUTINE copyback
+
+!##############################################################################
+Subroutine store_budget_rate (m1,dtlt,step_amount,budget_rate)
+
+! Store one column of a microphysics budget process as an instantaneous rate.
+!
+! step_amount is the per-column work vector x<name>. range_check() zeroes it
+! at the start of every model step and the microphysics adds each process
+! increment to it, so it holds the amount added during this single step.
+! Dividing by the step length dtlt gives the rate per second over the step,
+! which is the "instantaneous" rate written to the output.
+!
+! Level 1 lies below the ground surface. It takes the value of level 2, the
+! first level above ground, as the hydrometeor fields do.
+
+implicit none
+
+integer :: m1,k
+real :: dtlt
+real, dimension(m1) :: step_amount,budget_rate
+
+! Convert this step's amount into a rate per second
+do k = 1,m1
+   budget_rate(k) = step_amount(k) / dtlt
+enddo
+
+! Copy the first level above ground into the below-ground level
+budget_rate(1) = budget_rate(2)
+
+return
+END SUBROUTINE store_budget_rate
+
+!##############################################################################
+Subroutine add_to_budget_total (m1,step_amount,budget_total)
+
+! Add one column of a microphysics budget process to its run total.
+!
+! The run total (acc<name>, allocated only when IMBUDGETACC=1) starts at zero
+! and is never reset, in the same way ACCPR accumulates precipitation. Its
+! value therefore does not depend on how often output files are written.
+!
+! Level 1 lies below the ground surface. It takes the value of level 2, the
+! first level above ground, as the hydrometeor fields do.
+
+implicit none
+
+integer :: m1,k
+real, dimension(m1) :: step_amount,budget_total
+
+! Add this step's amount to the run total
+do k = 1,m1
+   budget_total(k) = budget_total(k) + step_amount(k)
+enddo
+
+! Copy the first level above ground into the below-ground level
+budget_total(1) = budget_total(2)
+
+return
+END SUBROUTINE add_to_budget_total
 
 !##############################################################################
 Subroutine calc_lhr_vap (k1,k2)
@@ -1106,7 +1167,6 @@ if(imbudget>=1)then
             latheat = alvl * cpi * (rx(k,lcat)-rx_lhr(k,lcat))
         endif
         xlatheatvap(k) = xlatheatvap(k) + latheat
-        xlatheatvapt(k) = xlatheatvapt(k) + latheat
       endif
 
       ! Vapor to ice
@@ -1117,7 +1177,6 @@ if(imbudget>=1)then
             latheat = alvi * cpi *(rx(k,lcat)-rx_lhr(k,lcat)) 
         endif
         xlatheatvap(k) = xlatheatvap(k) + latheat
-        xlatheatvapt(k) = xlatheatvapt(k) + latheat
       endif
 
       ! Account for fractional liquid in graupel and hail categories
@@ -1136,7 +1195,6 @@ if(imbudget>=1)then
               (rx(k,lcat)*(1.-fracliq1)-rx_lhr(k,lcat)*(1.-fracliq1))
         endif
         xlatheatvap(k) = xlatheatvap(k) + latheat 
-        xlatheatvapt(k) = xlatheatvapt(k) + latheat
 
         ! Now calculate melting
         if (lhrtheta) then
@@ -1147,14 +1205,13 @@ if(imbudget>=1)then
               (rx(k,lcat)*(1.-fracliq2)-rx(k,lcat)*(1.-fracliq1))
         endif
         xlatheatfrz(k) = xlatheatfrz(k) + latheat
-        xlatheatfrzt(k) = xlatheatfrzt(k) + latheat
 
         ! Compute total freezing or melting and enter as positive values 
         rxchange = (rx(k,lcat)*(1.-fracliq2)-rx(k,lcat)*(1.-fracliq1))
         if (rxchange >= 0.0) then
-          xfreezvapt(k) = xfreezvapt(k) + rxchange*budget_scalet
+          xfreezvap(k) = xfreezvap(k) + rxchange*budget_scalet
         else
-          xmeltvapt(k)  = xmeltvapt(k)  - rxchange*budget_scalet
+          xmeltvap(k)  = xmeltvap(k)  - rxchange*budget_scalet
         endif
       endif
 
@@ -1222,16 +1279,14 @@ if(imbudget>=1)then
  do k=2,m1
    if (lhrtheta) then
     xlatheatfrz(k) = xlatheatfrz(k) + (alli/pitot(k))*(rice2(k)-rice1(k))
-    xlatheatfrzt(k) = xlatheatfrzt(k) + (alli/pitot(k))*(rice2(k)-rice1(k))
    else
     xlatheatfrz(k) = xlatheatfrz(k) +  alli * cpi * (rice2(k)-rice1(k))
-    xlatheatfrzt(k) = xlatheatfrzt(k) +  alli * cpi * (rice2(k)-rice1(k))
    endif
    ! Compute total freezing or melting and enter as positive values
    if (rice2(k)-rice1(k) >= 0.0) then
-     xfreezcolmeltt(k) = xfreezcolmeltt(k) + (rice2(k)-rice1(k))*budget_scalet
+     xfreezcolmelt(k) = xfreezcolmelt(k) + (rice2(k)-rice1(k))*budget_scalet
    else
-     xmeltcolmeltt(k)  = xmeltcolmeltt(k)  - (rice2(k)-rice1(k))*budget_scalet
+     xmeltcolmelt(k)  = xmeltcolmelt(k)  - (rice2(k)-rice1(k))*budget_scalet
    endif
  enddo
 
@@ -1268,10 +1323,8 @@ if(imbudget>=1)then
   do k=k1(1),k2(1)
     if (lhrtheta) then
       xlatheatvap(k) = xlatheatvap(k) + (alvl/pitot(k))*(rx(k,1)-rx_lhr(k,1))
-      xlatheatvapt(k) = xlatheatvapt(k) + (alvl/pitot(k))*(rx(k,1)-rx_lhr(k,1))
     else
       xlatheatvap(k) = xlatheatvap(k) +  alvl * cpi * (rx(k,1)-rx_lhr(k,1))
-      xlatheatvapt(k) = xlatheatvapt(k) +  alvl * cpi * (rx(k,1)-rx_lhr(k,1))
     endif
   enddo
  endif
@@ -1279,10 +1332,8 @@ if(imbudget>=1)then
   do k=k1(8),k2(8)
     if (lhrtheta) then
       xlatheatvap(k) = xlatheatvap(k) + (alvl/pitot(k))*(rx(k,8)-rx_lhr(k,8))
-      xlatheatvapt(k) = xlatheatvapt(k) + (alvl/pitot(k))*(rx(k,8)-rx_lhr(k,8))
     else
       xlatheatvap(k) = xlatheatvap(k) +  alvl * cpi * (rx(k,8)-rx_lhr(k,8))
-      xlatheatvapt(k) = xlatheatvapt(k) +  alvl * cpi * (rx(k,8)-rx_lhr(k,8))
     endif
   enddo
  endif
@@ -1328,28 +1379,24 @@ if(imbudget>=1)then
     do k=k1(1),k2(1) ! Loss of cloud1
       if (lhrtheta) then
         xlatheatvap(k) = xlatheatvap(k) - (alli/pitot(k))*(rx(k,1)-rx_lhr(k,1))
-        xlatheatvapt(k) = xlatheatvapt(k) - (alli/pitot(k))*(rx(k,1)-rx_lhr(k,1))
       else
         xlatheatvap(k) = xlatheatvap(k) - alli * cpi * (rx(k,1)-rx_lhr(k,1))
-        xlatheatvapt(k) = xlatheatvapt(k) - alli * cpi * (rx(k,1)-rx_lhr(k,1))
       endif
       ! Compute freezing from (contact nucleation + immersion freezing nucleation +
       ! homogeneous freezing nucleation)
-      xfreezicenuct(k) = xfreezicenuct(k) - (rx(k,1)-rx_lhr(k,1))*budget_scalet
+      xfreezicenuc(k) = xfreezicenuc(k) - (rx(k,1)-rx_lhr(k,1))*budget_scalet
     enddo
   endif
   if (jnmb(8) .ge. 1) then
     do k=k1(8),k2(8) ! Loss of cloud2
       if (lhrtheta) then
         xlatheatvap(k) = xlatheatvap(k) - (alli/pitot(k))*(rx(k,8)-rx_lhr(k,8))
-        xlatheatvapt(k) = xlatheatvapt(k) - (alli/pitot(k))*(rx(k,8)-rx_lhr(k,8))
       else
         xlatheatvap(k) = xlatheatvap(k) - alli * cpi * (rx(k,8)-rx_lhr(k,8))
-        xlatheatvapt(k) = xlatheatvapt(k) - alli * cpi * (rx(k,8)-rx_lhr(k,8))
       endif
       ! Compute freezing from (contact nucleation + immersion freezing nucleation +
       ! homogeneous freezing nucleation)
-      xfreezicenuct(k) = xfreezicenuct(k) - (rx(k,8)-rx_lhr(k,8))*budget_scalet
+      xfreezicenuc(k) = xfreezicenuc(k) - (rx(k,8)-rx_lhr(k,8))*budget_scalet
     enddo
   endif
 
@@ -1364,10 +1411,8 @@ if(imbudget>=1)then
     ! Finally, compute change to theta due to vapor deposition...
     if (lhrtheta) then
       xlatheatvap(k) = xlatheatvap(k) + (alvi/pitot(k)) * vapdep(k)
-      xlatheatvapt(k) = xlatheatvapt(k) + (alvi/pitot(k)) * vapdep(k)
     else
       xlatheatvap(k) = xlatheatvap(k) +  alvi * cpi * vapdep(k)
-      xlatheatvapt(k) = xlatheatvapt(k) +  alvi * cpi * vapdep(k)
     endif
   enddo
 
