@@ -232,7 +232,9 @@ had any output before. Each rate has an `ACC<NAME>` run total, as above.
 conserve number. When the pristine mean mass exceeds its upper limit, the
 routine resets pristine number to its value before the transfer, and it still
 adds particles to snow. These rates are the net changes over each call, and
-`psxfer()` runs twice per step.
+`psxfer()` runs once per step, after collection. (Before the audit fix
+MICD-3 it ran twice, so `PSXFER*R` from the control build is about twice
+the transfer of this build.)
 
 The mass of a new hailstone is the rain plus the ice that freeze into it.
 
@@ -251,11 +253,17 @@ It gates both splinter code paths, `auto_accret_ice()` (`IRIME=1`) and
 `col2()` (`IRIME=0`). Rime splintering is the only secondary ice process in
 RAMS. With `ISIP=0`, `SIPNUMR` and `SIPMASSR` stay zero.
 
-The splinter number uses the same units as the number transfer that RAMS
-applies to pristine ice. That transfer adds `sip`, which `auto_accret_ice()` and
-`col2()` compute per cubic metre, to a number per kilogram of air. `SIPNUMR`
-reports the change in pristine-ice number per kilogram that the model made,
-including that mismatch.
+The splinter number is the number per kilogram of air that RAMS adds to
+pristine ice. On this branch the audit fixes P3 and P4 convert the splinter
+formula's per-cubic-metre result to per kilogram, so `SIPNUMR` is in #/kg/s.
+(On the control build and on cumulus_main, the transfer added a
+per-cubic-metre number to a per-kilogram field, and `SIPNUMR` reports that
+mismatched number.)
+
+Hail also starts when supercooled raindrops freeze by immersion freezing
+(`icenuc()`, IIFN=3). The audit fix NUC-2 sends those frozen drops to hail
+(graupel when hail is off) instead of pristine ice. That route is not a
+collision, so `HNEWNR` and `GNEWNR` do not count it.
 
 These diagnostics only read the transfer arrays and fill their own arrays, so
 they do not change the simulation.

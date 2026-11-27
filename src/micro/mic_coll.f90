@@ -581,14 +581,14 @@ endif
  !the cloud and graupel mass that goes to hail)
  if(imbudget >= 2 .and. lcat.eq.6 .and. ccat.eq.7) then
    xhnewnrime(k) = xhnewnrime(k) + budget_scalet &
-     * ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
+     * ytoz * min(uncld*dn0i(k),cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
    xhnewmrime(k) = xhnewmrime(k) + (xtoz + ytoz) * budget_scalet
  endif
  !Budget: snow or aggregates that keep rimed liquid become new graupel
  !(number, and the cloud and ice mass that goes to graupel)
  if(imbudget >= 2 .and. (lcat.eq.4 .or. lcat.eq.5) .and. ccat.eq.6) then
    xgnewnrime(k) = xgnewnrime(k) + budget_scalet &
-     * ytoz * min(uncld,cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
+     * ytoz * min(uncld*dn0i(k),cx(k,lcat)) / max(1.0e-20,rx(k,lcat))
    xgnewmrime(k) = xgnewmrime(k) + (xtoz + ytoz) * budget_scalet
  endif
 
