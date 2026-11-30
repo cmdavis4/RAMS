@@ -1714,7 +1714,8 @@ if(iaerorad==1 .and. level .ne. 4) then
 endif
 
 ! PREP CLOUDS FOR RADIATION --------------------------------------
-! rl is a volume mixing ratio, not a mass mixing ratio
+! rl is vapor density (kg/m3) and o3l ozone density; both are converted to
+! volume mixing ratios in the call to rte_rrtmgp_driver below
 rrl = 0.
 reff = 0.
 
@@ -1751,9 +1752,11 @@ CALL azero2 (nrad,flxul,flxdl)
 
 CALL rte_rrtmgp_driver(nrad,ncat,aerocat,cosz,albedt,pl(2:nrad),tl(2:nrad),relh(2:nrad) &
                  ,ztl(2:nrad),zml(1:nrad) &
-                 ,rl(2:nrad),tl(1), rrl(2:nrad,:),reff(2:nrad,:),rcat(2:nrad,:) &
+                 ,rl(2:nrad)/dl(2:nrad)*(28.97/18.015) &
+                 ,tl(1), rrl(2:nrad,:),reff(2:nrad,:),rcat(2:nrad,:) &
                  ,acon(2:nrad,:),arad(2:nrad,:),atype,aodt &
-                 ,o3l(2:nrad),flxus(1:nrad),flxds(1:nrad) &
+                 ,o3l(2:nrad)/dl(2:nrad)*(28.97/48.) &
+                 ,flxus(1:nrad),flxds(1:nrad) &
                  ,flxul(1:nrad),flxdl(1:nrad),fthsw(2:nrad),fthlw(2:nrad))
 
 ! GET FLUXES and HEATING RATES -----------------------------
